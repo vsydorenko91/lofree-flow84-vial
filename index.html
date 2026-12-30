@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#161820">
+<title>Flow84 · Vial firmware installer</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="install.js"></script>
+</head>
+<body>
+<header><a class="brand" href="./"><i></i> Flow84 <span>/ Vial</span></a>
+<nav><a href="https://github.com/vsydorenko91/lofree-flow84-vial#readme">Guide ↗</a>
+<a href="https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.1">Release ↗</a></nav></header>
+<main>
+<section class="hero">
+<div><small>LOFREE FLOW84 &nbsp; / &nbsp; OE915</small>
+<h1>Make it <br>yours<span>.</span></h1>
+<p>Remap all 84 keys in Vial. Switch between three Bluetooth devices or plug in over USB.</p></div>
+<figure><img src="flow84.svg" alt="Flow84 keyboard. Fn and keys 1, 2 and 3 are highlighted in orange.">
+<figcaption><kbd>fn</kbd> + <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> &nbsp; Tap to switch · Hold 2s to replace a pairing</figcaption></figure>
+</section>
+<section class="panel">
+<div class="prep">
+<small>01 &nbsp; BEFORE YOU START</small>
+<h2>Check your keyboard</h2>
+<p>Original 84-key Flow only. Excludes Flow Lite, Flow 2 and Flow100. USB IDs alone cannot confirm the board revision.</p>
+<ol><li>Save your current layout in <a href="https://vial.rocks/" target="_blank" rel="noopener">Vial</a> if available. Close other keyboard apps.</li>
+<li>Connect just one keyboard with a USB data cable. Set the switch to <b>ON</b> or <b>OFF</b>.</li>
+<li>Keep the cable connected and this tab open until the loader confirms the update.</li></ol>
+</div>
+<div class="action">
+<small>02 &nbsp; INSTALL VIA USB</small>
+<h2>Flow84 Vial <mark>Beta 1</mark></h2>
+<p>Unofficial firmware. This installer resets your layout and can replace factory settings and pairings. A failed flash can leave the keyboard unusable.</p>
+<label><input type="checkbox" id="agree">I have the original Flow84 (OE915), saved my settings and accept the risk.</label>
+<button id="go" disabled>Choose keyboard →</button>
+<progress id="progress" max="1" value="0" hidden></progress>
+<div id="status" role="status">Use desktop Chrome or Edge with WebHID.</div>
+<noscript>Enable JavaScript to use this installer.</noscript>
+</div>
+</section>
+<details><summary>What happens after I choose a device?</summary><p>We check the firmware before requesting update mode. Your keyboard may disappear briefly. Click “Choose bootloader” and select the newly connected device. Check the selection, then click “Install firmware”. If already in update mode, select the loader directly. Only the final button starts erasing the application.</p></details>
+<details><summary>How do I restore my layout or recover from an interruption?</summary><p>After reboot, reconnect in <a href="https://vial.rocks/">Vial</a> and load your saved layout. For automatic profile migration use the <a href="https://github.com/vsydorenko91/lofree-flow84-vial/blob/main/docs/BUILD.md">Python installer</a> instead. If the loader is still visible after a failed upload, retry with it. Otherwise try holding Esc while powering on over USB. Recovery depends on working firmware or a reachable loader.</p></details>
+<details><summary>Which file will be installed?</summary><p><a href="flow84.bin" download>flow84.bin</a> · v0.1.0-beta.1 · 71,616 bytes<br>SHA-256 <code id="digest"></code></p><pre id="log"></pre></details>
+</main>
+<footer>Independent firmware project · Unaffiliated with Lofree <a href="https://github.com/vsydorenko91/lofree-flow84-vial">Source on GitHub ↗</a></footer>
+</body></html>
