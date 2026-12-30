@@ -54,15 +54,29 @@ const url = process.argv[2] || 'http://127.0.0.1:8098/';
       assert.equal(await page.locator('#go').isDisabled(),true);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && document.images[0].naturalWidth>0));
       if(['stock','vial'].includes(mode)) await page.screenshot({path:'local/'+mode+'.png',fullPage:true});
+      if (mode === 'stock' || mode === 'vial') {
+        for (const id of ['os','nav','light','bt']) {
+          await page.click('[data-mode="'+id+'"]');
+          assert.ok(await page.locator('#board').evaluate(el=>el.decode().then(()=>el.naturalWidth>0)));
+          assert.equal(await page.locator('[aria-pressed=true]').getAttribute('data-mode'), id);
+          if (id === 'nav') await page.locator('figure').screenshot({path:'local/nav-'+mode+'.png'});
+        }
+        await page.click('#cap');
+        assert.equal(await page.textContent('#output'),'Esc');
+        await page.click('#cap',{delay:350});
+        assert.equal(await page.textContent('#output'),'Ctrl');
+        assert.ok(await page.locator('#go').isDisabled());
+        assert.equal(await page.evaluate(()=>window.resets+window.writes),0);
+      }
       await page.check('#agree');
       if(mode==='unsupported') assert.ok(await page.locator('#go').isDisabled());
       else {
         await page.click('#go');
         if(['wrong','broken'].includes(mode)) await page.waitForSelector('#status.error');
         else {
-          if(mode!=='loader') await page.getByText('Choose bootloader →',{exact:true}).click();
+          if(mode!=='loader') await page.getByText('Choose bootloader',{exact:true}).click();
           assert.equal(await page.evaluate(()=>window.writes),0);
-          await page.getByText('Install firmware',{exact:true}).click();
+          await page.getByRole('button',{name:'Install firmware',exact:true}).click();
           await page.waitForSelector('text=Upload complete');
         }
       }

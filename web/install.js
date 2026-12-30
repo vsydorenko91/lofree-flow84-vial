@@ -59,7 +59,7 @@ async function verify() {
 function refresh() {
   agree.disabled = busy || stage === 3;
   button.disabled = busy || !agree.checked || stage === 3 || !navigator.hid;
-  button.textContent = busy ? 'Working…' : ['Choose keyboard →', 'Choose bootloader →', 'Install firmware', 'Upload complete'][stage];
+  button.textContent = busy ? 'Working…' : ['Choose keyboard', 'Choose bootloader', 'Install firmware', 'Upload complete'][stage];
 }
 
 async function select() {
@@ -131,3 +131,51 @@ window.addEventListener('beforeunload', event => {
 });
 if (!navigator.hid) status.textContent = 'WebHID unavailable. Open this page in desktop Chrome or Edge over HTTPS.';
 refresh();
+
+// These previews never send keyboard input or talk to WebHID.
+const examples = {
+  bt: $('example').textContent,
+  os: 'Fn + N selects Windows. Fn + M selects Mac. USB can also switch automatically.',
+  nav: 'Hold Fn and use W, A, S or D to move the cursor without leaving the letter keys.',
+  light: 'Fn + F5 or F6 adjusts brightness. Fn + Left changes the RGB effect, Fn + Right the hue.'
+};
+const illustration = $('board').getAttribute('src');
+const modes = document.querySelectorAll('[data-mode]');
+for (const mode of modes) mode.onclick = () => {
+  for (const other of modes) other.setAttribute('aria-pressed', String(mode === other));
+  $('board').src = illustration + '#' + mode.dataset.mode;
+  $('board').alt = 'Flow84 with ' + mode.textContent + ' shortcuts highlighted';
+  $('example').textContent = examples[mode.dataset.mode];
+};
+
+const cap = $('cap');
+let started = null, holdTimer;
+function preview(value, hint) {
+  $('output').textContent = value;
+  $('demoHint').textContent = hint;
+}
+function press() {
+  if (started !== null) return;
+  started = performance.now();
+  cap.classList.add('down');
+  holdTimer = setTimeout(() => preview('Ctrl', 'Held for Control.'), 200);
+}
+function release(cancel = false) {
+  if (started === null) return;
+  clearTimeout(holdTimer);
+  cap.classList.remove('down');
+  if (cancel) preview('Tap or hold', 'Try the key on the left.');
+  else if (performance.now() - started < 200) preview('Esc', 'Tapped for Escape.');
+  else preview('Ctrl', 'Held for Control.');
+  started = null;
+}
+cap.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  cap.setPointerCapture(e.pointerId);
+  press();
+};
+cap.onpointerup = e => { if (e.isPrimary) release(); };
+cap.onpointercancel = cap.onblur = () => release(true);
+cap.onkeydown = e => { if ([' ', 'Enter'].includes(e.key)) { e.preventDefault(); press(); } };
+cap.onkeyup = e => { if ([' ', 'Enter'].includes(e.key)) release(); };
+cap.onclick = e => { if (!e.detail && started === null) preview('Esc', 'Tapped for Escape.'); };

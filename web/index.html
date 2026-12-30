@@ -3,46 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#161820">
-<title>Flow84 · QMK + Vial firmware installer</title>
+<meta name="theme-color" content="#11131b">
+<meta name="description" content="Remap every key on the original Lofree Flow84. Take your Vial layout across three Bluetooth devices and USB. Free, open-source QMK firmware.">
+<title>Lofree Flow84 · QMK + Vial firmware and installer</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="install.js"></script>
 </head>
 <body>
-<header><a class="brand" href="./"><i></i> Flow84 <span>/ QMK + Vial</span></a>
-<nav><a href="https://github.com/vsydorenko91/lofree-flow84-vial#readme">Guide ↗</a>
-<a href="https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.1">Release ↗</a></nav></header>
+<header><a class="brand" href="./"><i></i> Flow84 <span>QMK + Vial</span></a>
+<nav><a href="#features">Features</a><a href="#install">Install</a>
+<a href="https://github.com/vsydorenko91/lofree-flow84-vial">GitHub</a></nav></header>
 <main>
 <section class="hero">
-<div><small>LOFREE FLOW84 &nbsp; / &nbsp; OE915</small>
-<h1>Make it <br>yours<span>.</span></h1>
-<p>Remap all 84 keys in Vial. Switch between three Bluetooth devices or plug in over USB.</p></div>
-<figure><img src="flow84.svg" alt="Flow84 keyboard. Fn and keys 1, 2 and 3 are highlighted in orange.">
-<figcaption><kbd>fn</kbd> + <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> &nbsp; Tap to switch · Hold 2s to replace a pairing</figcaption></figure>
+<div class="intro"><small>LOFREE FLOW84 &nbsp; / &nbsp; ORIGINAL OE915</small>
+<h1>Your layout.<br><em>Unplugged.</em></h1>
+<p>Remap every key in Vial. Unplug the cable and take your shortcuts, layers and macros to three Bluetooth devices.</p>
+<div class="links"><a class="cta" href="#install">Get the firmware</a>
+<a href="https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.1">Release notes</a></div>
+<div class="fine">Free &amp; open source · Community beta 1</div></div>
+<figure>
+<img id="board" src="flow84.svg" width="1000" height="432" alt="Flow84 keyboard with Fn and the three Bluetooth slots highlighted">
+<figcaption>
+<div role="group" aria-label="Preview default shortcuts" class="modes">
+<button type="button" data-mode="bt" aria-pressed="true">Bluetooth</button>
+<button type="button" data-mode="os" aria-pressed="false">Mac &amp; PC</button>
+<button type="button" data-mode="nav" aria-pressed="false">Arrows</button>
+<button type="button" data-mode="light" aria-pressed="false">Lighting</button>
+</div>
+<p id="example" aria-live="polite">Tap Fn + 1, 2 or 3 to switch devices. Hold for 2 seconds to replace a pairing.</p>
+</figcaption></figure>
 </section>
-<section class="panel">
+<dl class="specs">
+<div><dt>Remappable keys</dt><dd>84</dd></div>
+<div><dt>Onboard layers</dt><dd>8</dd></div>
+<div><dt>Macro slots</dt><dd>32</dd></div>
+<div><dt>Firmware size</dt><dd>61.9 <span>KiB</span></dd></div>
+</dl>
+<section class="features" id="features">
+<div><small>BUILD YOUR LAYOUT</small><h2>One key can do both.</h2>
+<p>Give Caps Lock a second job with Mod-Tap. Tap it for Escape or hold it for Control. Try the example here, then set it up in <a href="https://vial.rocks/">Vial</a> over USB.</p></div>
+<div class="demo">
+<button id="cap" type="button" aria-label="Try Caps Lock. Tap for Escape or hold for Control">caps lock</button>
+<div><span>MOD-TAP PREVIEW</span><strong id="output" aria-live="polite">Tap or hold</strong><p id="demoHint">Try the key on the left.</p></div>
+</div>
+</section>
+<section class="benefits">
+<article><h3>Switch desks, keep your shortcuts.</h3><p>USB auto-detection selects Mac or Windows keys. Bluetooth remembers the last USB layout. Use Fn + N for Windows or Fn + M for Mac whenever you like.</p></article>
+<article><h3>Close Vial and keep typing.</h3><p>Your edits save on the keyboard. Put a text snippet on one key, turn WASD into arrows or make a layer for your favorite editor. No background app required.</p></article>
+<article><h3>Let the keyboard rest.</h3><p>On battery, the lights turn off after 30 seconds. After 10 idle minutes connected, or 3 minutes disconnected, the keyboard sleeps. The first tap wakes it.</p></article>
+</section>
+<section class="evidence">
+<small>INSIDE THE FIRMWARE</small>
+<h2>Built for the chip in your Flow84.</h2>
+<p>We didn’t have a compatible BK3635 SDK. We wrote the board drivers and the Bluetooth LE stack ourselves, paired them with Vial QMK and kept the factory USB bootloader.</p>
+<div class="proof"><p><b>On one Flow84 with a Mac</b>We paired, typed and reconnected after firmware updates. Windows Bluetooth and long-term battery life still need hardware testing.</p>
+<p><b>54 firmware tests · 6 browser scenarios</b>Automated checks exercise the firmware and installer with simulated hardware. The browser flow still needs a physical flash test.</p></div>
+<a href="https://github.com/vsydorenko91/lofree-flow84-vial/blob/main/docs/TESTING.md">See the test results</a>
+<a href="https://github.com/vsydorenko91/lofree-flow84-vial/blob/main/docs/HISTORY.md">Read the build story</a>
+</section>
+<section class="panel" id="install">
 <div class="prep">
-<small>01 &nbsp; BEFORE YOU START</small>
-<h2>Check your keyboard</h2>
-<p>Original 84-key Flow only. Excludes Flow Lite, Flow 2 and Flow100. USB IDs alone cannot confirm the board revision.</p>
+<small>BEFORE YOU START</small>
+<h2>Check your Flow84.</h2>
+<p>For the original 84-key Flow (OE915) only. Flow Lite, Flow 2 and Flow100 are incompatible. USB IDs alone cannot confirm the board revision.</p>
 <ol><li>Save your current layout in <a href="https://vial.rocks/" target="_blank" rel="noopener">Vial</a> if available. Close other keyboard apps.</li>
-<li>Connect just one keyboard with a USB data cable. Set the switch to <b>ON</b> or <b>OFF</b>.</li>
-<li>Keep the cable connected and this tab open until the loader confirms the update.</li></ol>
+<li>Connect one keyboard with a USB data cable. Set the switch to <b>ON</b> or <b>OFF</b>.</li>
+<li>Choose the keyboard, then its bootloader. Only <b>Install firmware</b> starts erasing. Keep the tab open and cable connected until confirmation.</li></ol>
 </div>
 <div class="action">
-<small>02 &nbsp; INSTALL VIA USB</small>
+<small>INSTALL VIA USB</small>
 <h2>Flow84 Vial <mark>Beta 1</mark></h2>
-<p>Unofficial firmware. This installer resets your layout and can replace factory settings and pairings. A failed flash can leave the keyboard unusable.</p>
+<p>This unofficial beta resets your layout and may erase factory settings and pairings. A failed flash can leave the keyboard unusable. <a href="https://github.com/vsydorenko91/lofree-flow84-vial/blob/main/docs/RECOVERY.md" target="_blank" rel="noopener">Read recovery notes</a>.</p>
 <label><input type="checkbox" id="agree">I have the original Flow84 (OE915), saved my settings and accept the risk.</label>
-<button id="go" disabled>Choose keyboard →</button>
+<button id="go" class="cta" disabled>Choose keyboard</button>
 <progress id="progress" max="1" value="0" hidden></progress>
 <div id="status" role="status">Use desktop Chrome or Edge with WebHID.</div>
 <noscript>Enable JavaScript to use this installer.</noscript>
 </div>
 </section>
-<details><summary>What happens after I choose a device?</summary><p>We check the firmware before requesting update mode. Your keyboard may disappear briefly. Click “Choose bootloader” and select the newly connected device. Check the selection, then click “Install firmware”. If already in update mode, select the loader directly. Only the final button starts erasing the application.</p></details>
+<details><summary>What happens after I choose a device?</summary><p>We check the firmware before requesting update mode. Your keyboard may disappear briefly. Click “Choose bootloader” and select the newly connected device. Check the selection, then click “Install firmware”. If already in update mode, select the loader directly.</p></details>
 <details><summary>How do I restore my layout or recover from an interruption?</summary><p>After reboot, reconnect in <a href="https://vial.rocks/">Vial</a> and load your saved layout. For automatic profile migration use the <a href="https://github.com/vsydorenko91/lofree-flow84-vial/blob/main/docs/BUILD.md">Python installer</a> instead. If the loader is still visible after a failed upload, retry with it. Otherwise try holding Esc while powering on over USB. Recovery depends on working firmware or a reachable loader.</p></details>
-<details><summary>Which file will be installed?</summary><p><a href="flow84.bin" download>flow84.bin</a> · v0.1.0-beta.1 · 71,616 bytes<br>SHA-256 <code id="digest"></code></p><pre id="log"></pre></details>
+<details><summary>Which file will be installed?</summary><p><a href="flow84.bin" download>flow84.bin</a> · v0.1.0-beta.1 · 71,616 bytes including the update header<br>SHA-256 <code id="digest"></code></p><pre id="log"></pre></details>
 </main>
-<footer>Independent firmware project · Unaffiliated with Lofree <a href="https://github.com/vsydorenko91/lofree-flow84-vial">Source on GitHub ↗</a></footer>
+<footer>Independent firmware project · Unaffiliated with Lofree <a href="https://github.com/vsydorenko91/lofree-flow84-vial">Source on GitHub</a></footer>
 </body></html>
