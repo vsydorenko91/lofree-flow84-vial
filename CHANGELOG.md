@@ -2,6 +2,8 @@
 
 First public beta for the **original Flow84 OE915**. Limited to one tested hardware revision.
 
+**Offline option** · [Download flow84-installer.html](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer.html) and open the saved file in desktop Chrome. The firmware is embedded. The separate .sha256 file verifies this HTML download. [Generator](https://github.com/vsydorenko91/lofree-flow84-vial/blob/main/tools/offline.py)
+
 - Remap all 84 keys over USB in Vial. Eight layers, 32 macros and onboard autosave.
 - Type over USB or Bluetooth LE. Switch between three computers with Fn + 1, 2 or 3.
 - Use Mac and Windows layers, adjust white backlighting and side RGB, and let the keyboard sleep when idle.

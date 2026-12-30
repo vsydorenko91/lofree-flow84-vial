@@ -32,6 +32,8 @@ For the first install from a compatible original board, skip the backup command.
 
 ## Project map
 
+To build the standalone installer, run `python tools/offline.py` after building the release image. Open `out/flow84-installer.html` in desktop Chrome or run `node tests/browser.cjs "file://$PWD/out/flow84-installer.html"` to test with simulated USB.
+
 - [src](../src/) contains matrix scanning, QMK integration, USB, power, storage and the BLE stack. [vial.json](../src/vial.json) is embedded at build time.
 - [build.py](../build.py) compiles and links the image. [container.py](../container.py) creates the OE915 header, validates checksums and generates USB reports.
 - [tests](../tests/) models the handoff to the application at 0x2020, peripheral registers, USB and a Bluetooth central. This does not execute the factory loader by default.

@@ -12,6 +12,8 @@ This is a replacement application built on [Vial QMK](https://github.com/vial-kb
 
 ## Install
 
+If the site is unavailable, [download the offline installer](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer.html) and open the saved HTML file in desktop Chrome. It includes the same verified firmware.
+
 1. Save your existing layout if possible. In Vial, use **File → Save current layout**. A factory layout or an older VIA profile may need to be recreated. The browser installer starts with defaults.
 2. Connect one keyboard by USB data cable, set the switch to **ON** or **OFF** and close keyboard utilities.
 3. Open the [installer](https://vsydorenko91.github.io/lofree-flow84-vial/) in desktop Chrome or Edge. Choose the keyboard, then the USB loader that appears after restart. Confirm **Install firmware**. Keep the tab open and cable connected until the loader confirms success.

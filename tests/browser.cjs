@@ -10,6 +10,11 @@ const url = process.argv[2] || 'http://127.0.0.1:8098/';
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       await page.addInitScript(mode => {
+        if (mode === 'broken') {
+          const fetch = window.fetch.bind(window);
+          window.fetch = (url, opts) => String(url).startsWith('data:application/octet-stream')
+            ? Promise.resolve(new Response('broken')) : fetch(url, opts);
+        }
         let requests = 0;
         window.writes = 0;
         window.resets = 0;
