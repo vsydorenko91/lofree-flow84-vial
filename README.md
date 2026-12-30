@@ -73,15 +73,15 @@ To turn automatic layout switching back on, assign **Auto layer** to a key in Vi
 
 ## Built for the BK3635
 
-We didn’t have access to a compatible SDK for the BK3635 chip, so we wrote the Flow84 hardware support from scratch. That meant getting the key matrix, USB, lights, flash storage, sleep and wake working on the board. We kept the factory bootloader so you can still install updates over USB.
+I didn’t have access to a compatible SDK for the BK3635 chip, so I wrote the Flow84 hardware support from scratch. That meant getting the key matrix, USB, lights, flash storage, sleep and wake working on the board. I kept the factory bootloader so you can still install updates over USB.
 
-**The Bluetooth LE stack is our own.** It runs on the keyboard and handles the radio, connection timing, passkey pairing, reconnection, battery reporting and wireless key presses. [How we got Bluetooth working](docs/RADIO.md).
+**I wrote the Bluetooth LE stack for this keyboard.** It runs on the keyboard and handles the radio, connection timing, passkey pairing, reconnection, battery reporting and wireless key presses. [How I got Bluetooth working](docs/RADIO.md).
 
-[Vial QMK](https://github.com/vial-kb/vial-qmk) handles key processing and remapping. We use [micro-ecc and tiny-AES-c](licenses/README.md) for cryptographic operations. The build needs neither a vendor SDK nor a copy of the factory firmware.
+[Vial QMK](https://github.com/vial-kb/vial-qmk) handles key processing and remapping. I use [micro-ecc and tiny-AES-c](licenses/README.md) for cryptographic operations. The build needs neither a vendor SDK nor a copy of the factory firmware.
 
 The complete application fits in **61.9 KiB**, including USB and Bluetooth. The [downloadable image](docs/UPDATE.md) is 69.9 KiB including the update header.
 
-[How we kept the factory bootloader](docs/BOOTLOADER.md) · [Project history](docs/HISTORY.md) · [All documentation](docs/README.md)
+[How I kept the factory bootloader](docs/BOOTLOADER.md) · [Project history](docs/HISTORY.md) · [All documentation](docs/README.md)
 
 ## What's been tested
 

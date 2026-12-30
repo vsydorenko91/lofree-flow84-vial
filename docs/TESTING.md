@@ -1,4 +1,4 @@
-# What we checked
+# What I checked
 
 It helps to separate three questions. Can the host deliver the right bytes? Can the application start and run? Can a particular physical keyboard be recovered if something goes wrong? Each requires different evidence.
 

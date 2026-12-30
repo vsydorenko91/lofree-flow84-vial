@@ -2,7 +2,7 @@
 
 [Русская версия](RADIO-RU.md) · [Project history](HISTORY.md) · [Test coverage](TESTING.md)
 
-We developed the Flow84 port without access to a compatible BK3635 SDK. We used the behavior of the original OE915 v2.52 firmware and the public headers for the related BK3633 as clues. Some peripheral addresses differ between the chips. The register descriptions below are observations from the development board, not a vendor specification.
+I developed the Flow84 port without access to a compatible BK3635 SDK. I used the behavior of the original OE915 v2.52 firmware and the public headers for the related BK3633 as clues. Some peripheral addresses differ between the chips. The register descriptions below are observations from the development board, not a vendor specification.
 
 ## What runs on the keyboard
 
@@ -20,7 +20,7 @@ The Bluetooth LE stack was written for this keyboard. It handles the peripheral 
 | [storage.c](../src/storage.c) | Onboard profiles and saved Bluetooth state |
 | [crypto.c](../src/crypto.c) | Link encryption, message authentication and random number generation |
 
-The implementation uses [micro-ecc and tiny-AES-c](../licenses/README.md) for cryptographic primitives. Bumble is the independent peer used by our tests. It runs on the development computer. The shipping firmware has no dependency on Bumble, BTstack or the original Lofree application.
+The implementation uses [micro-ecc and tiny-AES-c](../licenses/README.md) for cryptographic primitives. Bumble is the independent peer used by the tests. It runs on the development computer. The shipping firmware has no dependency on Bumble, BTstack or the original Lofree application.
 
 ## Radio register notes
 

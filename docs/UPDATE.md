@@ -35,7 +35,7 @@ The chip has two more sectors in a separate settings address space. Settings sec
 
 The [historical loader model](https://github.com/vsydorenko91/lofree-flow-via/blob/b28d8c6034653fafa20bd9e42416500a5a34fad1/tests/test_bootloader_bounds.py) recorded 303 erase requests of 512 bytes, covering 0x2000 through 0x27DFF. That explains why even a 61.9 KiB program can erase a profile far beyond the last byte it writes. The application limit is deliberately lower than the loader's upload ceiling.
 
-## How we build the image
+## How the builder creates the image
 
 1. [build.py](../build.py) compiles for ARM7TDMI, links the vectors at 0x2020, and takes the linked code and initial data from the ELF file. Uninitialized RAM occupies no bytes in the file.
 2. [container.py](../container.py) constructs a fresh header using the OE915 format. It includes the container and chip identifiers, USB identities and command templates. It places the fixed application prefix in front of the linked bytes and pads the payload.

@@ -1,6 +1,6 @@
 # Keeping the factory bootloader
 
-The original Flow84 already has an updater in the first 8 KiB of the chip. Our release leaves it in place. The code we provide consists of a replacement keyboard application, a packager and two host installers. There is no separate bootloader installation.
+The original Flow84 already has an updater in the first 8 KiB of the chip. This release leaves it in place. It includes a replacement keyboard application, a packager and two host installers. There is no separate bootloader installation.
 
 ## What runs at power-on
 
@@ -22,9 +22,9 @@ This diagram shows the regular application. A temporary trial also requests a re
 
 ### Loader decision
 
-On the sampled board, reset begins in the resident loader. It checks an eight-byte update record at offset 496 in settings sector A. A recognized record selects the USB update path. Otherwise control passes to 0x2020. The sample did not check Esc in this decision. We observed the same branch behavior with several simulated reset sources.
+On the sampled board, reset begins in the resident loader. It checks an eight-byte update record at offset 496 in settings sector A. A recognized record selects the USB update path. Otherwise control passes to 0x2020. The sample did not check Esc in this decision. I observed the same branch behavior with several simulated reset sources.
 
-We did not observe a second application integrity check in this reset path. A successful transfer and a successful boot are separate milestones. A damaged application can leave the loader intact and still make it difficult to reach.
+I did not observe a second application integrity check in this reset path. A successful transfer and a successful boot are separate milestones. A damaged application can leave the loader intact and still make it difficult to reach.
 
 ### Application handoff
 
