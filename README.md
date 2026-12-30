@@ -1,32 +1,29 @@
 <h1 align="center">Lofree Flow84 · QMK + Vial</h1>
-<p align="center">QMK firmware for the original 84-key Flow. Remap in Vial, then type over USB or Bluetooth.</p>
-<p align="center"><img src="web/flow84.svg" width="650" alt="Flow84 layout with Fn and the three Bluetooth slot keys highlighted"></p>
-<p align="center"><b><a href="https://lofree-flow84-vial.perkycow8192.chatgpt.site">Install in your browser</a></b> · <a href="https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer.html">Offline installer</a> · <a href="https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.1">Beta 1 downloads</a> · <a href="https://vial.rocks/">Open Vial</a> · <a href="docs/RU.md">По-русски</a></p>
+<p align="center"><a href="https://vsydorenko91.github.io/lofree-flow84-vial/"><img src="docs/banner.svg" width="100%" alt="Your layout. Unplugged. Flow84 QMK and Vial. 84 keys, 8 layers and 3 Bluetooth devices."></a></p>
+<p align="center"><b><a href="https://vsydorenko91.github.io/lofree-flow84-vial/">Install in your browser</a></b> · <a href="https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer.html">Offline installer</a> · <a href="https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.1">Beta 1 downloads</a> · <a href="https://vial.rocks/">Open Vial</a> · <a href="docs/RU.md">По-русски</a></p>
 
-Set up your keyboard once in [Vial](https://vial.rocks/) over USB. Your changes save automatically on the keyboard, so you can close Vial, unplug the cable and keep using the same shortcuts over Bluetooth.
+**Make your Flow84 remember how you type.** Turn Caps Lock into Esc and Ctrl, put a favorite shortcut under your thumb, then unplug the cable. Your layout stays on the keyboard, even when you switch computers.
 
-**Only 61.9 KiB** for the complete application, including QMK, Vial, USB and Bluetooth LE. The [downloadable image](docs/UPDATE.md) is 69.9 KiB with its update header.
+Free, open-source firmware for the **original Lofree Flow84 (OE915)**. Set it up in [Vial](https://vial.rocks/) over USB, close the app and type over USB or Bluetooth LE.
 
-[How we reused the factory bootloader](docs/BOOTLOADER.md) · [Project history](docs/HISTORY.md) · [All documentation](docs/README.md)
+## Try it before you flash
 
-## Built for the BK3635
+[Explore the keyboard and try Mod-Tap in your browser](https://vsydorenko91.github.io/lofree-flow84-vial/#features). The demo works without connecting a keyboard. These are examples you can set up in Vial.
 
-We didn’t have access to a compatible SDK for the BK3635 chip, so we wrote the Flow84 hardware support from scratch. That meant getting the key matrix, USB, lights, flash storage, sleep and wake working on the board. We kept the factory bootloader so you can still install updates over USB.
+| What you want | What to set up |
+|---|---|
+| Escape and Control within reach | **Mod-Tap** on Caps Lock. Tap for Esc, hold for Ctrl. |
+| A navigation layer under your thumb | **Layer-Tap** on Space. Tap for a space, hold to turn letters into arrows. |
+| A whole shortcut on one key | **32 macros** sharing 2 KiB. Type a text snippet or run a sequence of shortcuts. |
+| Two actions from a single key | **Tap Dance** for a single or double tap. Use **combos** to trigger commands with two keys together. |
 
-**The Bluetooth LE stack is our own.** It runs on the keyboard and handles the radio, connection timing, passkey pairing, reconnection, battery reporting and wireless key presses. [How we got Bluetooth working](docs/RADIO.md).
+## Already built in
 
-[Vial QMK](https://github.com/vial-kb/vial-qmk) handles key processing and remapping. We use [micro-ecc and tiny-AES-c](licenses/README.md) for cryptographic operations. The build needs neither a vendor SDK nor a copy of the factory firmware.
-
-## What works
-
-- **Automatic Mac and Windows layouts.** Plug into a Mac and the keyboard switches to the Mac layout. Plug into a Windows PC and it switches back. Bluetooth uses the last layout detected over USB. You can also switch manually with **Fn + N** for Windows or **Fn + M** for Mac.
-- **All 84 keys and 8 layers.** Remap any key. Layers 0–3 cover Windows, Mac and their Fn shortcuts. Layers 4–7 are yours.
-- **Mod-Tap and Layer-Tap.** You can make Caps Lock send Esc when tapped and act as Ctrl when held. Or hold Space to get a layer of navigation keys.
-- **32 macros.** Put a snippet of text or a sequence of shortcuts on one key. Macros share 2 KiB of storage.
-- **Tap Dance and combos.** Give a key different actions for a single or double tap, or press two keys together for a shortcut.
-- **Three Bluetooth devices.** Pair once, then switch with **Fn + 1**, **Fn + 2** or **Fn + 3**. The keyboard reports its battery level over Bluetooth.
-- **Lighting.** Adjust the white backlight, turn on breathing or change the color, speed and effects of the RGB side lights.
-- **Sleep and wake.** On battery, the lights go out after 30 seconds. The keyboard sleeps after 3 minutes without a connection or 10 minutes of inactivity while connected. Tap a key to wake it. That first tap won’t type anything.
+- **Three Bluetooth slots.** Tap Fn + 1, 2 or 3 to switch devices. Hold for two seconds to replace a pairing. Your computer can display the battery level.
+- **Mac and Windows layouts.** USB detects the host layout automatically. Bluetooth remembers the last USB selection. Switch manually with Fn + N for Windows or Fn + M for Mac.
+- **All 84 keys, 8 layers.** Layers 0–3 handle Mac, Windows and their Fn keys. Four more are free for your own layouts. Changes save automatically.
+- **White backlight and RGB side lights.** Choose brightness, breathing, color, speed and effects. On battery the lights turn off after 30 seconds.
+- **Sleep and wake.** The keyboard sleeps after 3 minutes disconnected or 10 idle minutes connected. The first tap wakes it without typing.
 
 <details>
 <summary>More QMK and Vial features</summary>
@@ -43,7 +40,7 @@ We didn’t have access to a compatible SDK for the BK3635 chip, so we wrote the
 
 > **For the original Lofree Flow84 (OE915 / BK3635).** This unofficial beta can erase your settings and pairings. A failed update can leave the keyboard unusable. Read the [recovery notes](docs/RECOVERY.md) before flashing.
 
-Open the [web installer](https://lofree-flow84-vial.perkycow8192.chatgpt.site) in desktop Chrome. For offline use, [download flow84-installer.html](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer.html). It includes the firmware and runs locally in desktop Chrome. No server, extensions or separate firmware file required.
+Open the [web installer](https://vsydorenko91.github.io/lofree-flow84-vial/) in desktop Chrome. If it’s unavailable, use the [mirror](https://lofree-flow84-vial.perkycow8192.chatgpt.site). For offline use, [download flow84-installer.html](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer.html). It includes the firmware and runs locally in desktop Chrome. No server, extensions or separate firmware file required.
 
 1. Save your existing layout if possible. In Vial, use **File → Save current layout**. A factory layout or an older VIA profile may need to be recreated. The browser installer starts with defaults.
 2. Connect one keyboard by USB data cable, set the switch to **ON** or **OFF** and close keyboard utilities.
@@ -74,7 +71,21 @@ Slow blinking means the slot is available. Fast blinking means the keyboard is l
 
 To turn automatic layout switching back on, assign **Auto layer** to a key in Vial and press it.
 
+## Built for the BK3635
+
+We didn’t have access to a compatible SDK for the BK3635 chip, so we wrote the Flow84 hardware support from scratch. That meant getting the key matrix, USB, lights, flash storage, sleep and wake working on the board. We kept the factory bootloader so you can still install updates over USB.
+
+**The Bluetooth LE stack is our own.** It runs on the keyboard and handles the radio, connection timing, passkey pairing, reconnection, battery reporting and wireless key presses. [How we got Bluetooth working](docs/RADIO.md).
+
+[Vial QMK](https://github.com/vial-kb/vial-qmk) handles key processing and remapping. We use [micro-ecc and tiny-AES-c](licenses/README.md) for cryptographic operations. The build needs neither a vendor SDK nor a copy of the factory firmware.
+
+The complete application fits in **61.9 KiB**, including USB and Bluetooth. The [downloadable image](docs/UPDATE.md) is 69.9 KiB including the update header.
+
+[How we kept the factory bootloader](docs/BOOTLOADER.md) · [Project history](docs/HISTORY.md) · [All documentation](docs/README.md)
+
 ## What's been tested
+
+[54 firmware tests and 6 browser scenarios](docs/TESTING.md) cover everything from saved layouts to pairing and USB transfers in simulation.
 
 Pairing, typing and reconnecting after updates were tested on one Flow84 with a Mac. Short sleep tests ran with the cable attached. Key wake from deep sleep and the browser installer were tested in simulation. Windows Bluetooth, battery life and factory rollback still need hardware testing.
 

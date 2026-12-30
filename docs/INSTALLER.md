@@ -1,6 +1,6 @@
 # Install Flow84 QMK + Vial
 
-[Open the web installer](https://lofree-flow84-vial.perkycow8192.chatgpt.site) in desktop Chrome. The installer uses WebHID to communicate directly with your keyboard over USB.
+[Open the web installer](https://vsydorenko91.github.io/lofree-flow84-vial/) in desktop Chrome. The installer uses WebHID to communicate directly with your keyboard over USB.
 
 ## Offline option
 
