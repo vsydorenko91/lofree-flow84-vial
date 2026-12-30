@@ -81,13 +81,24 @@
 <p>Original Lofree Flow84 (OE915) only. Flow Lite, Flow 2 and Flow100 are incompatible. USB IDs alone cannot confirm the revision.</p>
 <ol><li>Save your current layout in <a href="https://vial.rocks/" target="_blank" rel="noopener">Vial</a> if available. Close other keyboard apps.</li>
 <li>Connect one keyboard with a USB data cable. Set the switch to <b>ON</b> or <b>OFF</b>.</li>
-<li>Choose the keyboard, then its bootloader. Only <b>Install firmware</b> starts erasing. Keep the tab open and cable connected until confirmation.</li></ol>
+<li>Choose the keyboard, then its bootloader. Check the selected firmware before confirming the upload. Keep the tab open and cable connected until confirmation.</li></ol>
 </div>
 <div class="action">
-<div class="device"><svg aria-hidden="true"><use href="#usb"/></svg><h3>Flow84 Vial</h3><span>Beta 1</span></div>
+<label class="target" for="target">Firmware</label>
+<select id="target" autocomplete="off">
+<option value="vial">Flow84 Vial · Beta 1</option>
+<option value="stock">Restore stock · OE915 v2.52</option>
+</select>
+<div id="factory" hidden>
+<p><b>Experimental. Only for a Flow84 originally running OE915 v2.52.</b> I haven’t tested this rollback on hardware. Choosing the Vial keyboard clears Bluetooth pairings before upload. Restoring stock removes your Vial layout and cannot recover old settings. A failed update can leave the keyboard unusable.</p>
+<p>The installer checks the <a id="source" href="https://raw.githubusercontent.com/vsydorenko91/lofree-flow-via/364af9ff7e66f384c0010510bded9cb04df95e75/stock/CompxUpgradeBinFile.bin">Lofree update file</a> from the VIA project before switching modes. Offline, select a saved copy below.</p>
+<input id="file" type="file" accept=".bin" aria-label="Local OE915 v2.52 update file">
+<label><input type="checkbox" id="retry">Retry an interrupted stock restore. My keyboard is already in the loader and pairing cleanup was requested earlier.</label>
+</div>
+
 <ol class="steps" aria-label="Installation progress"><li aria-current="step">Keyboard</li><li>Loader</li><li>Install</li></ol>
-<p>This unofficial beta resets your layout and may erase factory settings and pairings. A failed flash can leave the keyboard unusable. <a href="https://github.com/vsydorenko91/lofree-flow84-vial/blob/main/docs/RECOVERY.md" target="_blank" rel="noopener">Read recovery notes</a>.</p>
-<label><input type="checkbox" id="agree">I have the original Flow84 (OE915), saved my settings and accept the risk.</label>
+<p id="beta">This unofficial beta resets your layout and may erase factory settings and pairings. A failed flash can leave the keyboard unusable. <a href="https://github.com/vsydorenko91/lofree-flow84-vial/blob/main/docs/RECOVERY.md" target="_blank" rel="noopener">Read recovery notes</a>.</p>
+<label><input type="checkbox" id="agree" autocomplete="off"><span id="consent">I have the original Flow84 (OE915), saved my settings and accept the risk.</span></label>
 <button id="go" class="cta" disabled>Choose keyboard</button>
 <progress id="progress" max="1" value="0" hidden></progress>
 <div id="status" role="status">Use desktop Chrome or Edge with WebHID.</div>
@@ -99,10 +110,10 @@
 <section class="wrap help">
 <h2>Field notes</h2>
 <div>
-<details><summary>What has been tested?</summary><p>I tested pairing, typing and reconnection after updates on one Flow84 with a Mac. Windows Bluetooth and long-term battery life still need hardware testing. The 54 firmware tests and 6 browser scenarios use simulated hardware. The browser flow still needs a physical flash test. <a href="https://github.com/vsydorenko91/lofree-flow84-vial/blob/main/docs/TESTING.md">See the test results</a>.</p></details>
-<details><summary>What happens after I choose a device?</summary><p>The installer checks the firmware before requesting update mode. Your keyboard may disappear briefly. Click “Choose bootloader” and select the newly connected device. Check the selection, then click “Install firmware”. If already in update mode, select the loader directly.</p></details>
+<details><summary>What has been tested?</summary><p>I tested pairing, typing and reconnection after updates on one Flow84 with a Mac. Windows Bluetooth and long-term battery life still need hardware testing. The automated firmware and browser tests use simulated hardware. The browser flow still needs a physical flash test. Factory rollback from Vial is unverified on hardware. <a href="https://github.com/vsydorenko91/lofree-flow84-vial/blob/main/docs/TESTING.md">See the test results</a>.</p></details>
+<details><summary>What happens after I choose a device?</summary><p>For a stock restore, selecting Flow84 Vial requests deletion of Bluetooth pairings. The installer checks the firmware before requesting update mode. Your keyboard may disappear briefly. Click “Choose bootloader” and select the newly connected device. Check the selection, then confirm the selected firmware. For a stock retry, enable the retry option to select the loader directly.</p></details>
 <details><summary>How do I restore my layout or recover from an interruption?</summary><p>After reboot, reconnect in <a href="https://vial.rocks/">Vial</a> and load your saved layout. For automatic profile migration use the <a href="https://github.com/vsydorenko91/lofree-flow84-vial/blob/main/docs/BUILD.md">Python installer</a> instead. If the loader is still visible after a failed upload, retry with it. Otherwise try holding Esc while powering on over USB. Recovery depends on working firmware or a reachable loader.</p></details>
-<details><summary>Which file will be installed?</summary><p><a href="flow84.bin" download>flow84.bin</a> · v0.1.0-beta.1 · 71,616 bytes including the update header<br>SHA-256 <code id="digest"></code></p><pre id="log"></pre></details>
+<details><summary>Which file is selected?</summary><p><span id="imageInfo"><a href="flow84.bin" download>flow84.bin</a> · v0.1.0-beta.1 · 71,616 bytes including the update header</span><br>SHA-256 <code id="digest"></code></p><pre id="log"></pre></details>
 </div>
 </section>
 </main>

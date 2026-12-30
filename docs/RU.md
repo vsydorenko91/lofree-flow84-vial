@@ -42,7 +42,15 @@
 4. Нажми **Install firmware**. Дождись подтверждения записи, не закрывая вкладку и не отключая кабель.
 5. Когда появится **Flow84 Vial**, открой [Vial](https://vial.rocks/) по USB и загрузи раскладку. Если Vial попросит разблокировать клавиатуру, удерживай **Esc + Enter** пять секунд.
 
-Есть также [зеркало](https://lofree-flow84-vial.perkycow8192.chatgpt.site) и [автономный установщик](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer.html) со встроенной прошивкой. При обновлении с предыдущей сборки этого проекта [утилита на Python](BUILD.md) может автоматически перенести профиль Vial.
+Есть также [зеркало](https://lofree-flow84-vial.perkycow8192.chatgpt.site) и [автономный установщик](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer-restore.html) со встроенной прошивкой. При обновлении с предыдущей сборки этого проекта [утилита на Python](BUILD.md) может автоматически перенести профиль Vial.
+
+## Возврат на заводскую прошивку
+
+**Это экспериментальная функция только для Flow84, на которой изначально стояла OE915 v2.52.** На самой клавиатуре я пока не проверял возврат с Vial. Если исходная версия неизвестна, не продолжай.
+
+Сохрани раскладку. В [установщике](https://vsydorenko91.github.io/lofree-flow84-vial/#install) выбери **Restore stock · OE915 v2.52**. При выборе клавиатуры Vial установщик отправит команду на удаление Bluetooth-привязок **ещё до записи прошивки**. Выбери загрузчик и нажми **Restore stock v2.52**. Старые настройки не восстановятся.
+
+Установщик скачает образ Lofree из моего VIA-репозитория и проверит SHA-256. Для работы без интернета заранее сохрани [заводской BIN](https://raw.githubusercontent.com/vsydorenko91/lofree-flow-via/364af9ff7e66f384c0010510bded9cb04df95e75/stock/CompxUpgradeBinFile.bin) и укажи его в установщике. Если возврат прервался уже после очистки привязок и клавиатура осталась в загрузчике, выбери **Retry an interrupted stock restore**. [Подробнее о восстановлении](RECOVERY.md#factory-firmware).
 
 ## Bluetooth и сочетания клавиш
 

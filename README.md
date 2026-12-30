@@ -42,7 +42,15 @@ This is an unofficial beta. I tested pairing, typing and reconnection after upda
 4. Click **Install firmware**. Keep the tab open and the cable connected until the installer confirms the upload.
 5. When **Flow84 Vial** appears, open [Vial](https://vial.rocks/) over USB and load your layout. If prompted to unlock the keyboard, hold **Esc + Enter** for five seconds.
 
-There’s also a [mirror](https://lofree-flow84-vial.perkycow8192.chatgpt.site) and an [offline installer](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer.html) with the firmware included. For updates from an earlier build of this project, the [Python installer](docs/BUILD.md) can transfer your Vial profile automatically.
+There’s also a [mirror](https://lofree-flow84-vial.perkycow8192.chatgpt.site) and an [offline installer](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer-restore.html) with the firmware included. For updates from an earlier build of this project, the [Python installer](docs/BUILD.md) can transfer your Vial profile automatically.
+
+## Return to stock firmware
+
+**Experimental, only for a Flow84 that originally ran OE915 v2.52.** I haven’t tested the return from Vial on hardware. If you don’t know the original version, stop here.
+
+Save your layout first. In the [USB installer](https://vsydorenko91.github.io/lofree-flow84-vial/#install), select **Restore stock · OE915 v2.52**. Choosing the Vial keyboard requests deletion of Bluetooth pairings **before** the upload. Select the bootloader, then confirm **Restore stock v2.52**. Old settings won’t come back.
+
+The installer fetches the Lofree image from my VIA project and checks its SHA-256. For offline use, save the [original BIN](https://raw.githubusercontent.com/vsydorenko91/lofree-flow-via/364af9ff7e66f384c0010510bded9cb04df95e75/stock/CompxUpgradeBinFile.bin) separately. See [recovery and retry instructions](docs/RECOVERY.md#factory-firmware).
 
 ## Bluetooth and shortcuts
 

@@ -4,11 +4,15 @@
 
 ## Offline option
 
-[Download flow84-installer.html](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer.html) from the official project release. Save the file, then open it in **desktop Chrome**. All scripts, the layout illustration and the firmware are inside this file. You do not need a web server or a separate BIN file.
+[Download flow84-installer-restore.html](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer-restore.html) from the official project release. Save the file, then open it in **desktop Chrome**. All scripts, the layout illustration and the firmware are inside this file. You do not need a web server or a separate BIN file.
 
 > This beta targets the original Flow84 OE915. Save your profile before starting. The browser resets layouts. A failed flash can leave the keyboard unusable. [Read about recovery](RECOVERY.md).
 
-## What you should see
+## Returning to Lofree firmware
+
+Select **Restore stock · OE915 v2.52** only if you know this was the original version. This is experimental. Selecting the Vial keyboard requests pairing deletion before upload. The HTML includes only the Vial image. For offline rollback, save the [v2.52 BIN](https://raw.githubusercontent.com/vsydorenko91/lofree-flow-via/364af9ff7e66f384c0010510bded9cb04df95e75/stock/CompxUpgradeBinFile.bin) separately and select it using the file picker. Read the [stock restore steps](RECOVERY.md#factory-firmware) before connecting.
+
+## Installing Vial
 
 1. Open the website or the downloaded HTML file in Chrome. Check that the page says **Flow84 Vial** and **Beta 1**. Confirm that you have the correct keyboard and saved your layout.
 2. Connect one board directly with a data cable. Set the switch to ON or OFF. Close Vial, VIA and any other updater.

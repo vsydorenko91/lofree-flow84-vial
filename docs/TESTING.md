@@ -22,7 +22,7 @@ npm install
 node tests/browser.cjs "file://$PWD/out/flow84-installer.html"
 ~~~
 
-The last command uses the local desktop Chrome installation and simulated HID devices. It exercises stock, Vial, direct loader, wrong device, corrupted firmware and unavailable WebHID. The test stops short of physical USB access. The browser and Python installers share the wire format described in [Anatomy of an update](UPDATE.md).
+The last command uses the local desktop Chrome installation and simulated HID devices. It exercises stock, Vial, direct loader, wrong device, corrupted firmware and unavailable WebHID. It also checks refusal of a bad stock file and a failed download. With the verified [factory image](RECOVERY.md#factory-firmware) in `local/CompxUpgradeBinFile.bin`, it additionally checks a Vial restore, loader retry and incorrect source device. Set `TEST_REMOTE_STOCK=1` to exercise the online download. A successful simulated restore must send exactly 4,381 reports matching the Python stream. The test stops short of physical USB access. The browser and Python installers share the wire format described in [Anatomy of an update](UPDATE.md).
 
 ## Check the exact release without a device
 
