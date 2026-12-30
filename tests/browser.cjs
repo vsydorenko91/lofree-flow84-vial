@@ -55,12 +55,17 @@ const url = process.argv[2] || 'http://127.0.0.1:8098/';
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && document.images[0].naturalWidth>0));
       if(['stock','vial'].includes(mode)) await page.screenshot({path:'local/'+mode+'.png',fullPage:true});
       if (mode === 'stock' || mode === 'vial') {
+        await page.click('#theme');
+        assert.equal(await page.evaluate(()=>localStorage.getItem('flow84-theme')), 'dark');
+        assert.ok(await page.locator('#board').evaluate(el=>el.src.endsWith('#bt-dark')));
         for (const id of ['os','nav','light','bt']) {
           await page.click('[data-mode="'+id+'"]');
           assert.ok(await page.locator('#board').evaluate(el=>el.decode().then(()=>el.naturalWidth>0)));
-          assert.equal(await page.locator('[aria-pressed=true]').getAttribute('data-mode'), id);
+          assert.equal(await page.locator('[data-mode][aria-pressed=true]').getAttribute('data-mode'), id);
           if (id === 'nav') await page.locator('figure').screenshot({path:'local/nav-'+mode+'.png'});
         }
+        await page.click('#theme');
+        assert.ok(await page.locator('#board').evaluate(el=>el.src.endsWith('#bt')));
         await page.click('#cap');
         assert.equal(await page.textContent('#output'),'Esc');
         await page.click('#cap',{delay:350});
@@ -76,6 +81,7 @@ const url = process.argv[2] || 'http://127.0.0.1:8098/';
         else {
           if(mode!=='loader') await page.getByText('Choose bootloader',{exact:true}).click();
           assert.equal(await page.evaluate(()=>window.writes),0);
+          await page.waitForSelector('.steps li:last-child[aria-current=step]');
           await page.getByRole('button',{name:'Install firmware',exact:true}).click();
           await page.waitForSelector('text=Upload complete');
         }

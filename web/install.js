@@ -57,6 +57,11 @@ async function verify() {
 }
 
 function refresh() {
+  document.querySelectorAll('.steps li').forEach((item, index) => {
+    item.classList.toggle('done', index < stage);
+    if (stage === index) item.setAttribute('aria-current', 'step');
+    else item.removeAttribute('aria-current');
+  });
   agree.disabled = busy || stage === 3;
   button.disabled = busy || !agree.checked || stage === 3 || !navigator.hid;
   button.textContent = busy ? 'Working…' : ['Choose keyboard', 'Choose bootloader', 'Install firmware', 'Upload complete'][stage];
@@ -143,9 +148,26 @@ const illustration = $('board').getAttribute('src');
 const modes = document.querySelectorAll('[data-mode]');
 for (const mode of modes) mode.onclick = () => {
   for (const other of modes) other.setAttribute('aria-pressed', String(mode === other));
-  $('board').src = illustration + '#' + mode.dataset.mode;
+  drawBoard();
   $('board').alt = 'Flow84 with ' + mode.textContent + ' shortcuts highlighted';
   $('example').textContent = examples[mode.dataset.mode];
+};
+
+function drawBoard() {
+  const active = document.querySelector('[data-mode][aria-pressed=true]');
+  const suffix = document.documentElement.dataset.theme === 'dark' ? '-dark' : '';
+  $('board').src = illustration + '#' + active.dataset.mode + suffix;
+}
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('theme').setAttribute('aria-pressed', String(dark));
+  document.querySelector('meta[name=theme-color]').content = dark ? '#191c24' : '#f5f6f8';
+  drawBoard();
+}
+try { setTheme(localStorage.getItem('flow84-theme') === 'dark'); } catch {}
+$('theme').onclick = () => {
+  setTheme(document.documentElement.dataset.theme !== 'dark');
+  try { localStorage.setItem('flow84-theme', document.documentElement.dataset.theme); } catch {}
 };
 
 const cap = $('cap');
@@ -164,7 +186,7 @@ function release(cancel = false) {
   if (started === null) return;
   clearTimeout(holdTimer);
   cap.classList.remove('down');
-  if (cancel) preview('Tap or hold', 'Try the key on the left.');
+  if (cancel) preview('Tap or hold', 'Try the Caps Lock key.');
   else if (performance.now() - started < 200) preview('Esc', 'Tapped for Escape.');
   else preview('Ctrl', 'Held for Control.');
   started = null;

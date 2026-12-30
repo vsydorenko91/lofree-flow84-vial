@@ -1,5 +1,6 @@
 """Draw the installer illustration from the actual key widths in Vial."""
 import json
+from keyboard import render
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 rows = json.loads((root/'src/vial.json').read_text())['layouts']['keymap']
@@ -38,7 +39,7 @@ for r, row in enumerate(rows):
         w=1
     assert next(names,None) is None and x==964
 out.append('</g></svg>')
-(root/'web/flow84.svg').write_text('\n'.join(out)+'\n')
+(root/'web/flow84.svg').write_text(render(rows,labels))
 
 # A self-contained GitHub banner and the interactive diagram use the same geometry.
 banner = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 420" role="img" aria-label="Flow84 QMK and Vial. Your layout. Unplugged.">

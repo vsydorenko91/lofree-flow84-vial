@@ -1,99 +1,629 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 432" role="img" aria-label="Flow84 with Fn and the three Bluetooth slots highlighted">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 432">
 <defs>
-<linearGradient id="frame" x2="0" y2="1"><stop stop-color="#f8f6e9"/><stop offset="1" stop-color="#b9b8b2"/></linearGradient>
-<linearGradient id="cap" x2=".2" y2="1"><stop stop-color="#fffef6"/><stop offset="1" stop-color="#eae6da"/></linearGradient>
+<linearGradient id="rail"><stop stop-color="#777884"/><stop offset=".04" stop-color="#b9bbc2"/><stop offset=".55" stop-color="#999ba5"/><stop offset=".96" stop-color="#747780"/><stop offset="1" stop-color="#535863"/></linearGradient>
+<linearGradient id="metal" x2=".95" y2=".6"><stop stop-color="#f8f9fa"/><stop offset=".44" stop-color="#ccced2"/><stop offset=".7" stop-color="#eeeff0"/><stop offset="1" stop-color="#a8abb3"/></linearGradient>
+<linearGradient id="rim" x2="0" y2="1"><stop stop-color="white" stop-opacity=".85"/><stop offset=".36" stop-color="white" stop-opacity=".05"/><stop offset=".85" stop-color="#242339" stop-opacity=".1"/><stop offset="1" stop-color="#242339" stop-opacity=".34"/></linearGradient>
+<radialGradient id="dish" cx="65%" cy="80%" r="80%"><stop stop-color="white" stop-opacity=".25"/><stop offset=".75" stop-color="#293053" stop-opacity=".02"/><stop offset="1" stop-color="#1b1933" stop-opacity=".07"/></radialGradient>
+<linearGradient id="edge" x2=".35" y2="1"><stop stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#ffffff" stop-opacity=".12"/></linearGradient>
 </defs>
 <style>
-:target ~ g .bt rect:nth-child(2){fill:url(#cap)}
-#nav:target ~ g .nav rect:nth-child(2),#os:target ~ g .os rect:nth-child(2),#light:target ~ g .light rect:nth-child(2){fill:#ff733c}
+#keys{--face:#f9f9f6;--mod:#c4c9d1;--ink:#272934;--blue:#314cff;font:500 16px Arial,sans-serif}
+.dark:target ~ #keys{--face:#373a44;--mod:#22252d;--ink:#f7f7fa;--blue:#465ffa}
+.dark:target ~ .metal{fill:#494b58;stroke:#626370}
+.dark:target ~ .rail{fill:#191b25}
+.key{color:var(--face);fill:var(--ink)}
+.mod{color:var(--mod)}
+.key .wall,.key .top{fill:currentColor}
+.dark:target ~ #keys .rim{opacity:.42}
+.dark:target ~ #keys .dish{opacity:.28}
+.key .legend{font-size:13px;font-weight:600}
+.key .letter{font-weight:600}
+.fn,.bt{color:var(--blue);fill:white}
+.mode:target ~ #keys .bt{color:var(--face);fill:var(--ink)}
+.osMode:target ~ #keys .os,.navMode:target ~ #keys .nav,.lightMode:target ~ #keys .light{color:var(--blue);fill:white}
+.key.fn .dish,.key.bt .dish,.mode:target ~ #keys .nav .dish,.mode:target ~ #keys .light .dish,.mode:target ~ #keys .os .dish{opacity:.25}
 </style>
-<g id="os"/><g id="nav"/><g id="light"/>
-<rect x="17" y="34" width="966" height="382" rx="26" fill="#161925"/>
-<rect x="17" y="19" width="966" height="386" rx="26" fill="url(#frame)" stroke="#85817a" stroke-width="2"/>
-<rect x="32" y="34" width="936" height="356" rx="13" fill="#555355"/>
-<g font-family="Arial,sans-serif" font-size="16" font-weight="600" text-anchor="middle">
-<g class="key" transform="translate(38 39)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="#2e3140"/><text x="27.0" y="30" fill="#fff">esc</text></g>
-<g class="key" transform="translate(96 39)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">F1</text></g>
-<g class="key" transform="translate(154 39)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">F2</text></g>
-<g class="key" transform="translate(212 39)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">F3</text></g>
-<g class="key" transform="translate(270 39)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">F4</text></g>
-<g class="light" transform="translate(328 39)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">F5</text></g>
-<g class="light" transform="translate(386 39)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">F6</text></g>
-<g class="key" transform="translate(444 39)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">F7</text></g>
-<g class="key" transform="translate(502 39)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">F8</text></g>
-<g class="key" transform="translate(560 39)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">F9</text></g>
-<g class="key" transform="translate(618 39)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">F10</text></g>
-<g class="key" transform="translate(676 39)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">F11</text></g>
-<g class="key" transform="translate(734 39)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">F12</text></g>
-<g class="key" transform="translate(792 39)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">prt</text></g>
-<g class="key" transform="translate(850 39)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">ins</text></g>
-<g class="key" transform="translate(908 39)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">del</text></g>
-<g class="key" transform="translate(38 97)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">~</text></g>
-<g class="bt" transform="translate(96 97)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="#ff733c"/><text x="27.0" y="30" fill="#251c15">1</text></g>
-<g class="bt" transform="translate(154 97)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="#ff733c"/><text x="27.0" y="30" fill="#251c15">2</text></g>
-<g class="bt" transform="translate(212 97)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="#ff733c"/><text x="27.0" y="30" fill="#251c15">3</text></g>
-<g class="key" transform="translate(270 97)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">4</text></g>
-<g class="key" transform="translate(328 97)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">5</text></g>
-<g class="key" transform="translate(386 97)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">6</text></g>
-<g class="key" transform="translate(444 97)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">7</text></g>
-<g class="key" transform="translate(502 97)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">8</text></g>
-<g class="key" transform="translate(560 97)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">9</text></g>
-<g class="key" transform="translate(618 97)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">0</text></g>
-<g class="key" transform="translate(676 97)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">-</text></g>
-<g class="key" transform="translate(734 97)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">+</text></g>
-<g class="key" transform="translate(792 97)"><rect y="3" width="112" height="52" rx="8" fill="#a5a29b"/><rect width="112" height="49" rx="8" fill="url(#cap)"/><text x="56.0" y="30" fill="#36353a">delete</text></g>
-<g class="key" transform="translate(908 97)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">home</text></g>
-<g class="key" transform="translate(38 155)"><rect y="3" width="83.0" height="52" rx="8" fill="#a5a29b"/><rect width="83.0" height="49" rx="8" fill="url(#cap)"/><text x="41.5" y="30" fill="#36353a">tab</text></g>
-<g class="key" transform="translate(125.0 155)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">Q</text></g>
-<g class="nav" transform="translate(183.0 155)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">W</text></g>
-<g class="key" transform="translate(241.0 155)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">E</text></g>
-<g class="key" transform="translate(299.0 155)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">R</text></g>
-<g class="key" transform="translate(357.0 155)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">T</text></g>
-<g class="key" transform="translate(415.0 155)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">Y</text></g>
-<g class="key" transform="translate(473.0 155)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">U</text></g>
-<g class="key" transform="translate(531.0 155)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">I</text></g>
-<g class="key" transform="translate(589.0 155)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">O</text></g>
-<g class="key" transform="translate(647.0 155)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">P</text></g>
-<g class="key" transform="translate(705.0 155)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">[</text></g>
-<g class="key" transform="translate(763.0 155)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">]</text></g>
-<g class="key" transform="translate(821.0 155)"><rect y="3" width="83.0" height="52" rx="8" fill="#a5a29b"/><rect width="83.0" height="49" rx="8" fill="url(#cap)"/><text x="41.5" y="30" fill="#36353a">|</text></g>
-<g class="key" transform="translate(908.0 155)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">end</text></g>
-<g class="key" transform="translate(38 213)"><rect y="3" width="97.5" height="52" rx="8" fill="#a5a29b"/><rect width="97.5" height="49" rx="8" fill="url(#cap)"/><text x="48.75" y="30" fill="#36353a">caps</text></g>
-<g class="nav" transform="translate(139.5 213)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">A</text></g>
-<g class="nav" transform="translate(197.5 213)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">S</text></g>
-<g class="nav" transform="translate(255.5 213)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">D</text></g>
-<g class="key" transform="translate(313.5 213)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">F</text></g>
-<g class="key" transform="translate(371.5 213)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">G</text></g>
-<g class="key" transform="translate(429.5 213)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">H</text></g>
-<g class="key" transform="translate(487.5 213)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">J</text></g>
-<g class="key" transform="translate(545.5 213)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">K</text></g>
-<g class="key" transform="translate(603.5 213)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">L</text></g>
-<g class="key" transform="translate(661.5 213)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">:</text></g>
-<g class="key" transform="translate(719.5 213)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">”</text></g>
-<g class="key" transform="translate(777.5 213)"><rect y="3" width="126.5" height="52" rx="8" fill="#a5a29b"/><rect width="126.5" height="49" rx="8" fill="url(#cap)"/><text x="63.25" y="30" fill="#36353a">enter</text></g>
-<g class="key" transform="translate(908.0 213)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">pg↑</text></g>
-<g class="key" transform="translate(38 271)"><rect y="3" width="126.5" height="52" rx="8" fill="#a5a29b"/><rect width="126.5" height="49" rx="8" fill="url(#cap)"/><text x="63.25" y="30" fill="#36353a">shift</text></g>
-<g class="key" transform="translate(168.5 271)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">Z</text></g>
-<g class="key" transform="translate(226.5 271)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">X</text></g>
-<g class="key" transform="translate(284.5 271)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">C</text></g>
-<g class="key" transform="translate(342.5 271)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">V</text></g>
-<g class="key" transform="translate(400.5 271)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">B</text></g>
-<g class="os" transform="translate(458.5 271)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">N</text></g>
-<g class="os" transform="translate(516.5 271)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">M</text></g>
-<g class="key" transform="translate(574.5 271)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">,</text></g>
-<g class="key" transform="translate(632.5 271)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">.</text></g>
-<g class="key" transform="translate(690.5 271)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">/</text></g>
-<g class="key" transform="translate(748.5 271)"><rect y="3" width="97.5" height="52" rx="8" fill="#a5a29b"/><rect width="97.5" height="49" rx="8" fill="url(#cap)"/><text x="48.75" y="30" fill="#36353a">shift</text></g>
-<g class="key" transform="translate(850.0 271)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">↑</text></g>
-<g class="key" transform="translate(908.0 271)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">pg↓</text></g>
-<g class="key" transform="translate(38 329)"><rect y="3" width="68.5" height="52" rx="8" fill="#a5a29b"/><rect width="68.5" height="49" rx="8" fill="url(#cap)"/><text x="34.25" y="30" fill="#36353a">ctrl</text></g>
-<g class="key" transform="translate(110.5 329)"><rect y="3" width="68.5" height="52" rx="8" fill="#a5a29b"/><rect width="68.5" height="49" rx="8" fill="url(#cap)"/><text x="34.25" y="30" fill="#36353a">win</text></g>
-<g class="key" transform="translate(183.0 329)"><rect y="3" width="68.5" height="52" rx="8" fill="#a5a29b"/><rect width="68.5" height="49" rx="8" fill="url(#cap)"/><text x="34.25" y="30" fill="#36353a">alt</text></g>
-<g class="key" transform="translate(255.5 329)"><rect y="3" width="358.5" height="52" rx="8" fill="#a5a29b"/><rect width="358.5" height="49" rx="8" fill="url(#cap)"/><text x="179.25" y="30" fill="#36353a">•</text></g>
-<g class="key" transform="translate(618.0 329)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">alt</text></g>
-<g class="key" transform="translate(676.0 329)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="#ff733c"/><text x="27.0" y="30" fill="#251c15">fn</text></g>
-<g class="key" transform="translate(734.0 329)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">ctrl</text></g>
-<g class="light" transform="translate(792.0 329)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">←</text></g>
-<g class="key" transform="translate(850.0 329)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">↓</text></g>
-<g class="light" transform="translate(908.0 329)"><rect y="3" width="54" height="52" rx="8" fill="#a5a29b"/><rect width="54" height="49" rx="8" fill="url(#cap)"/><text x="27.0" y="30" fill="#36353a">→</text></g>
+<g id="bt-dark" class="btMode  dark"/>
+<g id="bt" class="btMode  "/>
+<g id="os-dark" class="osMode mode dark"/>
+<g id="os" class="osMode mode "/>
+<g id="nav-dark" class="navMode mode dark"/>
+<g id="nav" class="navMode mode "/>
+<g id="light-dark" class="lightMode mode dark"/>
+<g id="light" class="lightMode mode "/>
+<rect class="rail" x="14" y="27" width="972" height="389" rx="22" fill="url(#rail)" stroke="#464953"/>
+<rect class="metal" x="14" y="16" width="972" height="389" rx="22" fill="url(#metal)" stroke="#8e9098"/>
+<rect x="16" y="18" width="968" height="385" rx="20" fill="none" stroke="url(#edge)" stroke-width="2"/>
+<rect x="32" y="33" width="936" height="356" rx="11" fill="#22232e" stroke="#82838a" stroke-width="2"/>
+<rect x="971" y="53" width="9" height="33" rx="4" fill="#272837"/>
+<rect x="973" y="55" width="5" height="17" rx="2.5" fill="#d5fa61"/>
+<g id="keys" text-anchor="middle">
+<g class="key mod " transform="translate(37 37)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">esc</text></g>
+<g class="key  " transform="translate(95 37)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">F1</text></g>
+<g class="key  " transform="translate(153 37)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">F2</text></g>
+<g class="key  " transform="translate(211 37)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">F3</text></g>
+<g class="key  " transform="translate(269 37)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">F4</text></g>
+<g class="key mod light" transform="translate(327 37)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">F5</text></g>
+<g class="key mod light" transform="translate(385 37)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">F6</text></g>
+<g class="key mod " transform="translate(443 37)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">F7</text></g>
+<g class="key mod " transform="translate(501 37)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">F8</text></g>
+<g class="key  " transform="translate(559 37)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">F9</text></g>
+<g class="key  " transform="translate(617 37)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">F10</text></g>
+<g class="key  " transform="translate(675 37)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">F11</text></g>
+<g class="key  " transform="translate(733 37)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">F12</text></g>
+<g class="key mod " transform="translate(791 37)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">prt</text></g>
+<g class="key mod " transform="translate(849 37)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">ins</text></g>
+<g class="key mod " transform="translate(907 37)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">del</text></g>
+<g class="key  " transform="translate(37 95)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">~</text></g>
+<g class="key  bt" transform="translate(95 95)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">1</text></g>
+<g class="key  bt" transform="translate(153 95)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">2</text></g>
+<g class="key  bt" transform="translate(211 95)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">3</text></g>
+<g class="key  " transform="translate(269 95)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">4</text></g>
+<g class="key  " transform="translate(327 95)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">5</text></g>
+<g class="key  " transform="translate(385 95)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">6</text></g>
+<g class="key  " transform="translate(443 95)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">7</text></g>
+<g class="key  " transform="translate(501 95)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">8</text></g>
+<g class="key  " transform="translate(559 95)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">9</text></g>
+<g class="key  " transform="translate(617 95)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">0</text></g>
+<g class="key  " transform="translate(675 95)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">-</text></g>
+<g class="key  " transform="translate(733 95)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">+</text></g>
+<g class="key mod " transform="translate(791 95)">
+<rect y="3" width="114" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="114" height="55.5" rx="9"/>
+<rect class="rim" width="114" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="108.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="108.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="57.0" y="30">backspace</text></g>
+<g class="key mod " transform="translate(907 95)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">home</text></g>
+<g class="key mod " transform="translate(37 153)">
+<rect y="3" width="85.0" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="85.0" height="55.5" rx="9"/>
+<rect class="rim" width="85.0" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="79.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="79.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="42.5" y="30">tab</text></g>
+<g class="key  " transform="translate(124.0 153)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">Q</text></g>
+<g class="key  nav" transform="translate(182.0 153)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">W</text></g>
+<g class="key  " transform="translate(240.0 153)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">E</text></g>
+<g class="key  " transform="translate(298.0 153)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">R</text></g>
+<g class="key  " transform="translate(356.0 153)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">T</text></g>
+<g class="key  " transform="translate(414.0 153)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">Y</text></g>
+<g class="key  " transform="translate(472.0 153)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">U</text></g>
+<g class="key  " transform="translate(530.0 153)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">I</text></g>
+<g class="key  " transform="translate(588.0 153)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">O</text></g>
+<g class="key  " transform="translate(646.0 153)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">P</text></g>
+<g class="key  " transform="translate(704.0 153)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">[</text></g>
+<g class="key  " transform="translate(762.0 153)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">]</text></g>
+<g class="key mod " transform="translate(820.0 153)">
+<rect y="3" width="85.0" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="85.0" height="55.5" rx="9"/>
+<rect class="rim" width="85.0" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="79.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="79.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="42.5" y="30">|</text></g>
+<g class="key mod " transform="translate(907.0 153)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">end</text></g>
+<g class="key mod " transform="translate(37 211)">
+<rect y="3" width="99.5" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="99.5" height="55.5" rx="9"/>
+<rect class="rim" width="99.5" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="94.1" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="94.1" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="49.75" y="30">caps</text></g>
+<g class="key  nav" transform="translate(138.5 211)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">A</text></g>
+<g class="key  nav" transform="translate(196.5 211)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">S</text></g>
+<g class="key  nav" transform="translate(254.5 211)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">D</text></g>
+<g class="key  " transform="translate(312.5 211)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">F</text></g>
+<g class="key  " transform="translate(370.5 211)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">G</text></g>
+<g class="key  " transform="translate(428.5 211)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">H</text></g>
+<g class="key  " transform="translate(486.5 211)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">J</text></g>
+<g class="key  " transform="translate(544.5 211)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">K</text></g>
+<g class="key  " transform="translate(602.5 211)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">L</text></g>
+<g class="key  " transform="translate(660.5 211)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">:</text></g>
+<g class="key  " transform="translate(718.5 211)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">&quot;</text></g>
+<g class="key mod " transform="translate(776.5 211)">
+<rect y="3" width="128.5" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="128.5" height="55.5" rx="9"/>
+<rect class="rim" width="128.5" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="123.1" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="123.1" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="64.25" y="30">enter</text></g>
+<g class="key mod " transform="translate(907.0 211)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">pg up</text></g>
+<g class="key mod " transform="translate(37 269)">
+<rect y="3" width="128.5" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="128.5" height="55.5" rx="9"/>
+<rect class="rim" width="128.5" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="123.1" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="123.1" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="64.25" y="30">shift</text></g>
+<g class="key  " transform="translate(167.5 269)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">Z</text></g>
+<g class="key  " transform="translate(225.5 269)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">X</text></g>
+<g class="key  " transform="translate(283.5 269)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">C</text></g>
+<g class="key  " transform="translate(341.5 269)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">V</text></g>
+<g class="key  " transform="translate(399.5 269)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">B</text></g>
+<g class="key  os" transform="translate(457.5 269)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">N</text></g>
+<g class="key  os" transform="translate(515.5 269)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">M</text></g>
+<g class="key  " transform="translate(573.5 269)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">,</text></g>
+<g class="key  " transform="translate(631.5 269)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">.</text></g>
+<g class="key  " transform="translate(689.5 269)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">/</text></g>
+<g class="key mod " transform="translate(747.5 269)">
+<rect y="3" width="99.5" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="99.5" height="55.5" rx="9"/>
+<rect class="rim" width="99.5" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="94.1" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="94.1" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="49.75" y="30">shift</text></g>
+<g class="key mod " transform="translate(849.0 269)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">↑</text></g>
+<g class="key mod " transform="translate(907.0 269)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">pg dn</text></g>
+<g class="key mod " transform="translate(37 327)">
+<rect y="3" width="70.5" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="70.5" height="55.5" rx="9"/>
+<rect class="rim" width="70.5" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="65.1" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="65.1" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="35.25" y="30">ctrl</text></g>
+<g class="key mod " transform="translate(109.5 327)">
+<rect y="3" width="70.5" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="70.5" height="55.5" rx="9"/>
+<rect class="rim" width="70.5" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="65.1" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="65.1" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="35.25" y="30">win</text></g>
+<g class="key mod " transform="translate(182.0 327)">
+<rect y="3" width="70.5" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="70.5" height="55.5" rx="9"/>
+<rect class="rim" width="70.5" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="65.1" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="65.1" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="35.25" y="30">alt</text></g>
+<g class="key  " transform="translate(254.5 327)">
+<rect y="3" width="360.5" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="360.5" height="55.5" rx="9"/>
+<rect class="rim" width="360.5" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="355.1" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="355.1" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="180.25" y="30"></text></g>
+<g class="key mod " transform="translate(617.0 327)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">alt</text></g>
+<g class="key mod fn" transform="translate(675.0 327)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">fn</text></g>
+<g class="key mod " transform="translate(733.0 327)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="legend" x="28.0" y="30">ctrl</text></g>
+<g class="key mod light" transform="translate(791.0 327)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">←</text></g>
+<g class="key mod " transform="translate(849.0 327)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">↓</text></g>
+<g class="key mod light" transform="translate(907.0 327)">
+<rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
+<rect class="wall" width="56" height="55.5" rx="9"/>
+<rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>
+<rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
+<rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
+<text class="letter" x="28.0" y="30">→</text></g>
 </g></svg>
