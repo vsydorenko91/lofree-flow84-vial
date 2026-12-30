@@ -1,4 +1,4 @@
-# Flow84 field guide
+# Flow84 · QMK + Vial
 
 | I want to… | Start here |
 |---|---|
@@ -8,7 +8,7 @@
 | Understand how the VIA patch became a standalone keyboard | [Development history](HISTORY.md) · [История разработки](HISTORY-RU.md) |
 | Understand what happens when the board powers up | [The resident bootloader](BOOTLOADER.md) |
 | Check image size, flash boundaries and update traffic | [Anatomy of an update](UPDATE.md) |
-| See how the radio was brought up | [Заметки о Bluetooth LE](RADIO.md) |
+| See how the radio was brought up | [Bluetooth LE stack and radio](RADIO.md) · [По-русски](RADIO-RU.md) |
 | Build, run the tests or migrate settings | [Developer guide](BUILD.md) · [Evidence and tests](TESTING.md) |
 
 The numbers below refer to the first public beta. A later build can change the size and packet count. The loader observations come from a single original Flow84.

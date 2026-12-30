@@ -1,4 +1,8 @@
-# Install from a downloaded file
+# Install Flow84 QMK + Vial
+
+[Open the web installer](https://lofree-flow84-vial.perkycow8192.chatgpt.site) in desktop Chrome. The installer uses WebHID to communicate directly with your keyboard over USB.
+
+## Offline option
 
 [Download flow84-installer.html](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer.html) from the official project release. Save the file, then open it in **desktop Chrome**. All scripts, the layout illustration and the firmware are inside this file. You do not need a web server or a separate BIN file.
 
@@ -6,7 +10,7 @@
 
 ## What you should see
 
-1. Open the saved file in Chrome. Check that the page says **Flow84 Vial** and **Beta 1**. Confirm that you have the correct keyboard and saved your layout.
+1. Open the website or the downloaded HTML file in Chrome. Check that the page says **Flow84 Vial** and **Beta 1**. Confirm that you have the correct keyboard and saved your layout.
 2. Connect one board directly with a data cable. Set the switch to ON or OFF. Close Vial, VIA and any other updater.
 3. Click **Choose keyboard**. Select the compatible keyboard. The installer checks the image before requesting update mode. The device may disconnect and the keyboard will stop typing.
 4. Click **Choose bootloader**. Select the USB device that just appeared. If the board was already in loader mode, select it in step 3 and skip this step.

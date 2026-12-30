@@ -11,7 +11,7 @@ The firmware starts at 0x2020 and the update payload at 0x2000. It uses the exis
 ## If an update stops
 
 1. While programming is in progress, leave the cable connected. Wait for the installer to report success or an error. Reaching 100% alone does not confirm success.
-2. After an error, close other HID tools. If the **3554:F800** loader is still visible, open the [downloaded installer](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer.html) in Chrome, select the loader and retry the same verified release.
+2. After an error, close other HID tools. If the **3554:F800** loader is still visible, open the [web installer](https://lofree-flow84-vial.perkycow8192.chatgpt.site) or the [downloaded installer](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer.html) in Chrome, select the loader and retry the same verified release.
 3. If Flow84 Vial still runs, use ON or OFF with the cable connected and try another update. On a fresh start with USB attached, holding only Esc requests the loader. This shortcut depends on the application starting.
 4. If neither appears, try a known data cable and another direct port. Stop if the device cannot be identified. No independent hardware recovery procedure has been verified here.
 
