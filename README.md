@@ -1,9 +1,13 @@
 <h1 align="center">Lofree Flow84 · Vial</h1>
 <p align="center">QMK firmware for the original 84-key Flow. Remap in Vial, then type over USB or Bluetooth.</p>
 <p align="center"><img src="web/flow84.svg" width="650" alt="Flow84 layout with Fn and the three Bluetooth slot keys highlighted"></p>
-<p align="center"><b><a href="https://vsydorenko91.github.io/lofree-flow84-vial/">Install in your browser</a></b> · <a href="https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.1">Beta 1 downloads</a> · <a href="https://vial.rocks/">Open Vial</a> · <a href="docs/RU.md">По-русски</a></p>
+<p align="center"><b><a href="https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer.html">Download installer</a></b> · <a href="https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.1">Beta 1 downloads</a> · <a href="https://vial.rocks/">Open Vial</a> · <a href="docs/RU.md">По-русски</a></p>
 
 Set up your keyboard once in [Vial](https://vial.rocks/) over USB. Your changes save automatically on the keyboard, so you can close Vial, unplug the cable and keep using the same shortcuts over Bluetooth.
+
+**Only 61.9 KiB** for the complete application, including QMK, Vial, USB and Bluetooth LE. The [downloadable image](docs/UPDATE.md) is 69.9 KiB with its update header.
+
+[How we reused the factory bootloader](docs/BOOTLOADER.md) · [Project history](docs/HISTORY.md) · [All documentation](docs/README.md)
 
 ## What works
 
@@ -31,11 +35,11 @@ Set up your keyboard once in [Vial](https://vial.rocks/) over USB. Your changes 
 
 > **For the original Lofree Flow84 (OE915 / BK3635).** This unofficial beta can erase your settings and pairings. A failed update can leave the keyboard unusable. Read the [recovery notes](docs/RECOVERY.md) before flashing.
 
-If the site is unavailable, [download the offline installer](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer.html) and open the saved HTML file in desktop Chrome. It includes the same verified firmware.
+[Download flow84-installer.html](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer.html). It includes the firmware and runs locally in desktop Chrome. No server, extensions or separate firmware file required.
 
 1. Save your existing layout if possible. In Vial, use **File → Save current layout**. A factory layout or an older VIA profile may need to be recreated. The browser installer starts with defaults.
 2. Connect one keyboard by USB data cable, set the switch to **ON** or **OFF** and close keyboard utilities.
-3. Open the [installer](https://vsydorenko91.github.io/lofree-flow84-vial/) in desktop Chrome or Edge. Choose the keyboard, then the USB loader that appears after restart. Confirm **Install firmware**. Keep the tab open and cable connected until the loader confirms success.
+3. Open the downloaded HTML file in desktop Chrome. Choose the keyboard, then the USB loader that appears after restart. Confirm **Install firmware**. Keep the tab open and cable connected until the loader confirms success.
 4. Wait for **Flow84 Vial** to appear. Open [Vial](https://vial.rocks/) over USB and load your saved Vial layout if needed. The definition is built in. To unlock protected edits, hold **Esc + Enter** for five seconds when prompted.
 
 Already running this firmware? The [Python installer](docs/BUILD.md) can back up and restore your Vial profile automatically. Bluetooth bonds are stored separately and may need to be recreated.
