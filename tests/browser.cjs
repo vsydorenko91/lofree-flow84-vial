@@ -1,0 +1,71 @@
+// Run with Playwright and a local Chrome. All HID interfaces are simulated.
+const {chromium} = require('playwright');
+const assert = require('node:assert/strict');
+const url = process.argv[2] || 'http://127.0.0.1:8098/';
+(async () => {
+  const browser = await chromium.launch({channel:'chrome'});
+  try {
+    for(const mode of ['stock','vial','loader','wrong','broken','unsupported']){
+      const page = await browser.newPage({viewport:{width:mode==='vial'?390:1280,height:940}});
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await page.addInitScript(mode => {
+        let requests = 0;
+        window.writes = 0;
+        window.resets = 0;
+        const hid = {requestDevice: async () => {
+          const boot = requests++ || mode === 'loader';
+          const vial = mode === 'vial';
+          const reportId = boot ? 6 : vial ? 0 : 8;
+          const items = [{reportCount: boot ? 48 : vial ? 32 : 16, reportSize:8}];
+          const reports = [{reportId,items}];
+          let receive;
+          return [{
+            vendorId: boot ? 0x3554 : vial ? 0x1209 : 0x05ac, productId: boot ? 0xf800 : vial ? 2 : 0x024f,
+            productName: mode==='wrong' ? 'Other' : vial ? 'Flow84 Vial' : 'Flow84@Lofree',
+            collections:[{usagePage:boot||!vial?0xff02:0xff60,usage:boot||!vial?2:0x61,inputReports:reports,outputReports:reports}],
+            open: async()=>{}, close: async()=>{},
+            addEventListener:(_,fn)=>receive=fn, removeEventListener:()=>receive=null,
+            async sendReport(id, data) {
+              if(id!==reportId) throw Error('report ID');
+              if(!boot) {
+                if(vial ? data[0]!==11 || data[4]!==0 : data[0]!==13) throw Error('reset');
+                window.resets++;
+                return;
+              }
+              window.writes++;
+              const emit = a => receive({reportId:6,data:new DataView(Uint8Array.from(a).buffer)});
+              const state = n => emit([91,181,n,1,...Array(44).fill(0)]);
+              if(data[0]===176) state(2);
+              else { emit(data); if(data[1]===193) {state(5);state(136);} }
+            }
+          }];
+        }};
+        Object.defineProperty(navigator,'hid',{value:mode==='unsupported'?undefined:hid});
+      },mode);
+      if(mode==='broken') await page.route('**/flow84.bin',r=>r.fulfill({body:'broken'}));
+      await page.goto(url);
+      page.setDefaultTimeout(7500);
+      assert.equal(await page.locator('#go').isDisabled(),true);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && document.images[0].naturalWidth>0));
+      if(['stock','vial'].includes(mode)) await page.screenshot({path:'local/'+mode+'.png',fullPage:true});
+      await page.check('#agree');
+      if(mode==='unsupported') assert.ok(await page.locator('#go').isDisabled());
+      else {
+        await page.click('#go');
+        if(['wrong','broken'].includes(mode)) await page.waitForSelector('#status.error');
+        else {
+          if(mode!=='loader') await page.getByText('Choose bootloader →',{exact:true}).click();
+          assert.equal(await page.evaluate(()=>window.writes),0);
+          await page.getByText('Install firmware',{exact:true}).click();
+          await page.waitForSelector('text=Upload complete');
+        }
+      }
+      assert.equal(await page.evaluate(()=>window.writes),['stock','vial','loader'].includes(mode)?1983:0);
+      assert.equal(await page.evaluate(()=>window.resets),['stock','vial'].includes(mode)?1:0);
+      assert.deepEqual(errors,[]);
+      console.log(mode,'OK');
+      await page.close();
+    }
+  } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

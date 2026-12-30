@@ -1,0 +1,21 @@
+name: Firmware and USB protocol
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref != 'refs/heads/gh-pages'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r tests/requirements.txt
+      - run: python build.py --fetch
+      - run: python build.py --trial
+      - run: python -m unittest discover -s tests
+      - run: node tests/web.mjs

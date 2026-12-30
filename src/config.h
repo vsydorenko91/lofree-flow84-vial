@@ -1,0 +1,65 @@
+#pragma once
+// Feature set of the Vial build. Everything here can be changed in the app.
+#define MATRIX_ROWS 6
+#define MATRIX_COLS 15
+#define LAYER_STATE_8BIT
+#define DYNAMIC_KEYMAP_LAYER_COUNT 8
+#define DYNAMIC_KEYMAP_MACRO_COUNT 32
+#define FLOW_MACRO_BYTES 2048
+#define NO_PRINT
+#define NO_DEBUG
+#define IGNORE_ATOMIC_BLOCK
+
+#define VIA_ENABLE
+#define RAW_ENABLE
+#define DYNAMIC_KEYMAP_ENABLE
+#define VIA_CUSTOM_LIGHTING_ENABLE
+#define VIAL_ENABLE
+#define VIAL_KEYBOARD_UID {0x46,0x4c,0x4f,0x57,0x38,0x34,0x51,0x01}
+// Esc and Enter, held for five seconds
+#define VIAL_UNLOCK_COMBO_ROWS {0,5}
+#define VIAL_UNLOCK_COMBO_COLS {0,12}
+#define VIAL_TAP_DANCE_ENTRIES 32
+#define VIAL_COMBO_ENTRIES 32
+#define VIAL_KEY_OVERRIDE_ENTRIES 32
+#define VIAL_ALT_REPEAT_KEY_ENTRIES 32
+#define BUILD_ID 0x010001
+
+#define QMK_SETTINGS
+#define TAPPING_TERM 200
+#define TAPPING_TERM_PER_KEY
+#define PERMISSIVE_HOLD_PER_KEY
+#define HOLD_ON_OTHER_KEY_PRESS_PER_KEY
+#define QUICK_TAP_TERM_PER_KEY
+#define RETRO_TAPPING_PER_KEY
+#define CHORDAL_HOLD
+#define FLOW_TAP_TERM 0
+#define TAP_CODE_DELAY 5
+#define COMBO_TERM_PER_KEY
+
+#define NKRO_ENABLE
+#define EXTRAKEY_ENABLE
+#define TAP_DANCE_ENABLE
+#define COMBO_ENABLE
+#define KEY_OVERRIDE_ENABLE
+#define REPEAT_KEY_ENABLE
+#define CAPS_WORD_ENABLE
+#define LAYER_LOCK_ENABLE
+#define AUTO_SHIFT_ENABLE
+#define AUTO_SHIFT_MODIFIERS
+#define RETRO_SHIFT_DISABLED
+#define GRAVE_ESC_ENABLE
+#define SPACE_CADET_ENABLE
+#define TRI_LAYER_ENABLE
+#define MAGIC_ENABLE
+#define SEND_STRING_ENABLE
+#define MOUSEKEY_ENABLE
+#define MOUSE_ENABLE
+#define ONESHOT_TAP_TOGGLE 5
+#define ONESHOT_TIMEOUT 5000
+
+// via.c keeps three bytes of state in "EEPROM", see nv.c
+#define VIA_EEPROM_MAGIC_ADDR 0
+#ifndef __ASSEMBLER__
+#    include "_wait.h"
+#endif

@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"test":"node tests/web.mjs","browser":"node tests/browser.cjs"},"devDependencies":{"playwright":"^1.58.0"}}

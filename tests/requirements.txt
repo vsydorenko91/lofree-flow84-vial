@@ -1,0 +1,4 @@
+-r ../requirements.txt
+unicorn==2.1.4
+bumble==0.0.236
+cryptography==48.0.1
