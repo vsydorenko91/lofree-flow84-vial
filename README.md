@@ -3,14 +3,33 @@
 <p align="center"><img src="web/flow84.svg" width="650" alt="Flow84 layout with Fn and the three Bluetooth slot keys highlighted"></p>
 <p align="center"><b><a href="https://vsydorenko91.github.io/lofree-flow84-vial/">Install in your browser</a></b> · <a href="https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.1">Beta 1 downloads</a> · <a href="https://vial.rocks/">Open Vial</a> · <a href="docs/RU.md">По-русски</a></p>
 
-This is a replacement application built on [Vial QMK](https://github.com/vial-kb/vial-qmk). It has its own Bluetooth LE implementation and uses the keyboard's existing update loader. Once you save a layout, it travels with the keyboard. You can close Vial.
+Set up your keyboard once in [Vial](https://vial.rocks/) over USB. Your changes save automatically on the keyboard, so you can close Vial, unplug the cable and keep using the same shortcuts over Bluetooth.
 
-> [!WARNING]
-> **Only for the original Lofree Flow84, OE915 / BK3635.** Development and limited hardware testing on one board from the v2.52 family. Other revisions, including V3.00, are unverified. Do not install on Flow Lite, Flow 2, Flow100 or an unidentified board.
->
-> This unofficial beta can erase your layout, factory settings and pairings. An interrupted or incompatible update can leave the keyboard unusable. Recovery and a return to factory state are not guaranteed. Read [recovery notes](docs/RECOVERY.md) first.
+## What works
+
+- **Automatic Mac and Windows layouts.** Plug into a Mac and the keyboard switches to the Mac layout. Plug into a Windows PC and it switches back. Bluetooth uses the last layout detected over USB. You can also switch manually with **Fn + N** for Windows or **Fn + M** for Mac.
+- **All 84 keys and 8 layers.** Remap any key. Layers 0–3 cover Windows, Mac and their Fn shortcuts. Layers 4–7 are yours.
+- **Mod-Tap and Layer-Tap.** You can make Caps Lock send Esc when tapped and act as Ctrl when held. Or hold Space to get a layer of navigation keys.
+- **32 macros.** Put a snippet of text or a sequence of shortcuts on one key. Macros share 2 KiB of storage.
+- **Tap Dance and combos.** Give a key different actions for a single or double tap, or press two keys together for a shortcut.
+- **Three Bluetooth devices.** Pair once, then switch with **Fn + 1**, **Fn + 2** or **Fn + 3**. The keyboard reports its battery level over Bluetooth.
+- **Lighting.** Adjust the white backlight, turn on breathing or change the color, speed and effects of the RGB side lights.
+- **Sleep and wake.** On battery, the lights go out after 30 seconds. The keyboard sleeps after 3 minutes without a connection or 10 minutes of inactivity while connected. Tap a key to wake it. That first tap won’t type anything.
+
+<details>
+<summary>More QMK and Vial features</summary>
+
+- 32 slots each for Tap Dance, combos, key overrides and alternate repeats.
+- Adjustable tap and hold timing, Chordal Hold, one-shot keys, Caps Word, Repeat, Auto Shift, Layer Lock, Tri Layer, Space Cadet and Grave Escape.
+- Mouse keys, media and system controls, Caps Lock and charging indicators.
+- USB NKRO and boot protocol. Bluetooth LE supports six simultaneous keys plus modifiers and passkey pairing.
+- Power saving between Bluetooth events and automatic shutdown on low battery. Use the cable or switch to wake the board after shutdown.
+
+</details>
 
 ## Install
+
+> **For the original Lofree Flow84 (OE915 / BK3635).** This unofficial beta can erase your settings and pairings. A failed update can leave the keyboard unusable. Read the [recovery notes](docs/RECOVERY.md) before flashing.
 
 If the site is unavailable, [download the offline installer](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer.html) and open the saved HTML file in desktop Chrome. It includes the same verified firmware.
 
@@ -41,26 +60,13 @@ Slow blinking means the slot is available. Fast blinking means the keyboard is l
 | Fn + ← / → | Next side light effect / next hue |
 | F7–F12 on Mac | Playback and volume. Hold Fn for function keys |
 
-USB auto mode uses the host's USB requests to recognize a Mac. Bluetooth reuses the most recent USB choice. Assign **Auto layer** in Vial to return to automatic selection. Layers 0/1 are Windows and Fn, 2/3 are Mac and Fn, and 4–7 are available for custom mappings.
+To turn automatic layout switching back on, assign **Auto layer** to a key in Vial and press it.
 
-## What's included
+## What's been tested
 
-| Area | Features |
-|---|---|
-| Layout | All 84 keys, 8 layers, onboard autosave, 32 macros sharing 2 KiB |
-| Advanced keys | Mod-Tap, Layer-Tap, Chordal Hold, one-shot keys, tap-hold settings, 32 each of Tap Dance, combos, key overrides and alternate repeats |
-| QMK tools | Caps Word, Repeat, Auto Shift, Layer Lock, tri-layer, Space Cadet, Grave Escape, mouse keys, media and system controls |
-| Connections | USB NKRO and boot protocol, Bluetooth LE with six-key reports plus modifiers, three remembered computers, passkey pairing, battery level |
-| Lighting | White key backlight, breathing, RGB side strip with color, speed and effects, Caps Lock and charge indicators |
-| Power | Idle sleep between radio events, backlight timeout after 30 seconds on battery, full sleep after 3 minutes disconnected or 10 minutes connected, low-battery shutdown |
+Pairing, typing and reconnecting after updates were tested on one Flow84 with a Mac. Short sleep tests ran with the cable attached. Key wake from deep sleep and the browser installer were tested in simulation. Windows Bluetooth, battery life and factory rollback still need hardware testing.
 
-After full sleep, tap a key to wake the board. The wake key is consumed. At empty battery, use the cable or switch. Vial configuration requires USB. There is no separate 2.4 GHz receiver mode.
-
-## Test coverage
-
-The development board paired, typed and reconnected on macOS, including after updates. Short connected sleep tests ran with a cable attached. Key wake from deep sleep has model coverage. Windows Bluetooth, long-term battery life and recovery to factory firmware still need hardware testing. No independent security audit has been performed.
-
-The [tests](tests/) run the ARM image in Unicorn with a simulated board, the Vial protocol and a Bumble Bluetooth peer. The browser tests simulate WebHID. A successful simulation cannot guarantee a successful flash on another board.
+This project uses [Vial QMK](https://github.com/vial-kb/vial-qmk) and a custom Bluetooth LE stack. Vial configuration requires USB. There’s no separate 2.4 GHz receiver mode.
 
 [Build and test](docs/BUILD.md) · [Recovery](docs/RECOVERY.md) · [Radio notes in Russian](docs/RADIO.md) · [Report an issue](https://github.com/vsydorenko91/lofree-flow84-vial/issues)
 
