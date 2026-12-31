@@ -2,10 +2,6 @@
 
 [По-русски](docs/RU.md) · [Documentation](docs/README.md) · [Beta 1](https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.1)
 
-I wrote this firmware for my first-generation Lofree Flow84 (OE915, BK3635). I wanted to remap the keys in [Vial](https://vial.rocks/) and keep using the keyboard over Bluetooth.
-
-You need a USB cable to change the layout. The keyboard saves your changes, so you can close Vial and use the same layout over USB or Bluetooth LE.
-
 <img src="web/flow84.svg" width="420" alt="Lofree Flow84 with the Bluetooth shortcuts highlighted">
 
 ## What works
