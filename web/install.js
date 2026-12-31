@@ -1,4 +1,4 @@
-import { BOOT, NORMAL, RESET_DATA, RESET_REPORT_ID, buildReports, sha256Hex, upload } from './flasher-core.js';
+import { STOCK_SHA256, BOOT, NORMAL, RESET_DATA, RESET_REPORT_ID, buildReports, sha256Hex, upload } from './flasher-core.js';
 
 const digest = '8ebe4e7072fa298cab08a64838607ea897945f125aca13f201dca2c9d67d8e7f';
 const VIAL = { vendorId: 0x1209, productId: 2, usagePage: 0xff60, usage: 0x61 };
@@ -9,7 +9,33 @@ const button = $('go'), agree = $('agree'), status = $('status'), bar = $('progr
 const log = message => { $('log').textContent += message + '\n'; };
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 let stage = 0, busy = false, loader, reports;
-$('digest').textContent = digest;
+const target = $('target'), file = $('file'), retry = $('retry');
+const normalConsent = $('consent').textContent, normalInfo = $('imageInfo').innerHTML;
+const initialStatus = status.textContent;
+let restoring = false;
+function changeTarget() {
+  restoring = target.value === 'stock';
+  $('factory').hidden = !restoring;
+  $('beta').hidden = restoring;
+  $('digest').textContent = restoring ? STOCK_SHA256 : digest;
+  if (restoring) $('imageInfo').textContent = 'Lofree OE915 v2.52 · 148,336 bytes';
+  else $('imageInfo').innerHTML = normalInfo;
+  $('consent').textContent = restoring
+    ? 'My Flow84 originally ran v2.52. I saved my layout and accept pairing loss and the risk of a failed restore.'
+    : normalConsent;
+  retry.checked = false;
+  file.value = '';
+  file.closest('details').open = false;
+  resetConsent();
+}
+function resetConsent() {
+  agree.checked = false;
+  reports = undefined;
+  status.className = '';
+  status.textContent = !navigator.hid ? 'WebHID unavailable. Use desktop Chrome or Edge.'
+    : restoring && retry.checked ? 'Only select the loader from the interrupted restore. A loader cannot clear Bluetooth settings.' : initialStatus;
+  refresh();
+}
 
 function matches(device, filter, id, bytes, input = false) {
   const has = list => list.some(r => r.reportId === id &&
@@ -47,27 +73,54 @@ function transport(device) {
 }
 
 async function verify() {
-  const response = await fetch('flow84.bin', {cache: 'no-store'});
-  if (!response.ok) throw new Error('Cannot download the firmware.');
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.length !== 71616 || await sha256Hex(bytes) !== digest)
-    throw new Error('Firmware verification failed. Reload the page.');
+  if (reports) return;
+  let bytes;
+  if (restoring) {
+    const local = file.files[0];
+    if (local) {
+      if (local.size !== 148336) throw new Error('Wrong file size. Select the original v2.52 BIN.');
+      bytes = new Uint8Array(await local.arrayBuffer());
+    } else {
+      try {
+        const response = await fetch($('source').href, {credentials:'omit', signal:AbortSignal.timeout(15000)});
+        if (!response.ok) throw new Error();
+        bytes = new Uint8Array(await response.arrayBuffer());
+      } catch { throw new Error('Cannot download stock firmware. Select a saved v2.52 BIN.'); }
+    }
+    if (bytes.length !== 148336 || await sha256Hex(bytes) !== STOCK_SHA256)
+      throw new Error('Stock verification failed. Only the original OE915 v2.52 BIN is accepted.');
+  } else {
+    const response = await fetch('flow84.bin', {cache: 'no-store'});
+    if (!response.ok) throw new Error('Cannot download the firmware.');
+    bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.length !== 71616 || await sha256Hex(bytes) !== digest)
+      throw new Error('Firmware verification failed. Reload the page.');
+  }
   reports = buildReports(bytes);
   log('Firmware checksum and container verified.');
 }
 
 function refresh() {
+  document.querySelectorAll('.steps li').forEach((item, index) => {
+    item.classList.toggle('done', index < stage);
+    if (stage === index) item.setAttribute('aria-current', 'step');
+    else item.removeAttribute('aria-current');
+  });
+  target.disabled = file.disabled = retry.disabled = busy || stage !== 0;
   agree.disabled = busy || stage === 3;
   button.disabled = busy || !agree.checked || stage === 3 || !navigator.hid;
-  button.textContent = busy ? 'Working…' : ['Choose keyboard →', 'Choose bootloader →', 'Install firmware', 'Upload complete'][stage];
+  button.textContent = busy ? 'Working…' : [restoring && retry.checked ? 'Choose bootloader' : 'Choose keyboard', 'Choose bootloader', restoring ? 'Restore stock v2.52' : 'Install firmware', 'Upload complete'][stage];
 }
 
 async function select() {
-  const [device] = await navigator.hid.requestDevice({ filters: stage ? [LOADER] : [STOCK, VIAL, LOADER] });
+  const loaderOnly = stage === 1 || (restoring && retry.checked);
+  const filters = loaderOnly ? [LOADER] : restoring ? [VIAL] : [STOCK, VIAL, LOADER];
+  const [device] = await navigator.hid.requestDevice({ filters });
   if (!device) return;
   status.textContent = 'Checking the firmware and USB interface…';
   await verify();
   if (matches(device, LOADER, 6, 48, true)) {
+    if (restoring && !loaderOnly) throw new Error('Start the restore from Flow84 Vial.');
     loader = device;
     stage = 2;
     status.textContent = 'Selected ' + (device.productName || 'USB loader') + ' (3554:F800). Confirm this is your Flow84 before installing.';
@@ -75,11 +128,11 @@ async function select() {
   }
   const stock = device.productName === NORMAL.product && matches(device, STOCK, RESET_REPORT_ID, 16);
   const vial = device.productName === 'Flow84 Vial' && matches(device, VIAL, 0, 32, true);
-  if (stage || !(stock || vial)) throw new Error('Unexpected device. Check the keyboard model and switch.');
+  if (loaderOnly || !(vial || (!restoring && stock))) throw new Error('Unexpected device. Check the keyboard model and switch.');
   await device.open();
   try {
     if (stock) await device.sendReport(RESET_REPORT_ID, RESET_DATA);
-    else await device.sendReport(0, Uint8Array.from([11,70,56,52,...Array(28).fill(0)]));
+    else await device.sendReport(0, Uint8Array.from([11,70,56,52,Number(restoring),...Array(27).fill(0)]));
     await delay(1100);
   } finally { await device.close().catch(() => {}); }
   stage = 1;
@@ -98,13 +151,17 @@ async function install() {
       status.textContent = value === 1 ? 'Waiting for verification…' : 'Writing firmware · ' + Math.floor(value * 100) + '%';
     });
     stage = 3;
-    status.textContent = 'Loader confirmed success. Wait for Flow84 Vial to reconnect, then open Vial to configure it.';
+    status.textContent = restoring
+      ? 'Loader confirmed the v2.52 upload. Wait for the keyboard to restart, test USB typing and pair Bluetooth again.'
+      : 'Loader confirmed success. Wait for Flow84 Vial to reconnect, then open Vial to configure it.';
   } finally {
     io.dispose();
     await loader.close().catch(() => {});
   }
 }
 
+target.onchange = changeTarget;
+file.onchange = retry.onchange = resetConsent;
 agree.onchange = refresh;
 button.onclick = async () => {
   if (busy || button.disabled) return;
@@ -116,10 +173,18 @@ button.onclick = async () => {
     else await select();
   } catch (e) {
     status.className = 'error';
-    status.textContent = e.message + ' Check the cable and try again. If the loader is visible, select it directly.';
+    if (stage === 1) {
+      // The app has already handed off to the loader. Keep the verified image.
+      status.textContent = e.message + ' Choose the bootloader again. The keyboard is already in update mode.';
+    } else {
+      status.textContent = e.message + (restoring
+        ? ' If the board entered the loader during this restore, use the retry option.'
+        : ' Check the cable and try again. If the loader is visible, select it directly.');
+      stage = 0;
+      loader = reports = undefined;
+    }
+    agree.checked = false;
     log(status.textContent);
-    stage = 0;
-    loader = reports = undefined;
     bar.hidden = true;
   } finally {
     busy = false;
@@ -127,7 +192,7 @@ button.onclick = async () => {
   }
 };
 window.addEventListener('beforeunload', event => {
-  if (busy && stage === 2) { event.preventDefault(); event.returnValue = true; }
+  if (busy && (stage === 2 || restoring)) { event.preventDefault(); event.returnValue = true; }
 });
-if (!navigator.hid) status.textContent = 'WebHID unavailable. Open this page in desktop Chrome or Edge over HTTPS.';
-refresh();
+target.value = 'vial';
+changeTarget();
