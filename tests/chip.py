@@ -218,6 +218,7 @@ class Radio:
 
     def halt(self):
         assert self.m.word(0x800040) >> 23 & 1 and not self.m.word(0x826028) & 1, 'nothing would wake the processor'
+        assert self.now % 4 != 3, 'an event this close to the halt hangs the real chip'
         self.time = (self.time//64+1)*64
         self.halts += 1
 

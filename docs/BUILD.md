@@ -28,7 +28,7 @@ python flash.py report
 
 For the first install from a compatible original board, skip the backup command. The tool cannot read factory layouts. The install command writes the local release build. It reads a compatible Vial profile twice before updating, saves it under `local/profiles/`, restores it and checks the result. If requested, hold Esc and Enter to allow macro changes. To restore a file separately, run `python flash.py restore my-layout.vil`. Treat layout files as private because macros may contain personal text. They do not contain Bluetooth keys.
 
-`report` prints recent radio activity, voltage and time spent asleep. Sleep percentages are not battery life estimates. `watch` is an experimental macOS diagnostic.
+`report` prints recent radio activity, voltage, time spent asleep and the black box. After a watchdog restart the black box holds the last 16 steps of the firmware, until the power is cut. Sleep percentages are not battery life estimates. `watch` is an experimental macOS diagnostic.
 
 ## Project map
 

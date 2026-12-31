@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 const image = new Uint8Array(readFileSync('out/flow84.bin'));
 assert.ok(readFileSync('web/install.js', 'utf8').includes(await sha256Hex(image)));
 const reports = buildReports(image);
-assert.equal(reports.length, 1983);
-assert.equal(await sha256Hex(Buffer.concat(reports)), '1d3214edd9e0fcfcd33b1443526e39c35ab653bff286a03c65a11cd432aad2e1');
+assert.equal(reports.length, 2006);
+assert.equal(await sha256Hex(Buffer.concat(reports)), 'b0ac863e8dd5299fdeded4da5eb55602c6d2a062867d0ab0388adf07a728a78d');
 const state = n => Uint8Array.from([6, 0x5b, 0xb5, n, 1, ...Array(44).fill(0)]);
 function fake(mode) {
   const queue = [];

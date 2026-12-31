@@ -108,7 +108,7 @@ const url = process.argv[2] || 'http://127.0.0.1:8098/';
           }
         }
       }
-      assert.equal(await page.evaluate(()=>window.writes),['stock','vial','loader'].includes(mode)?1983:['restore','retry','remote'].includes(mode)?4381:0);
+      assert.equal(await page.evaluate(()=>window.writes),['stock','vial','loader'].includes(mode)?2006:['restore','retry','remote'].includes(mode)?4381:0);
       assert.equal(await page.evaluate(()=>window.resets),['stock','vial','restore','remote'].includes(mode)?1:0);
       assert.deepEqual(errors,[]);
       console.log(mode,'OK');

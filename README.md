@@ -1,6 +1,6 @@
 # QMK + Vial for the Lofree Flow84
 
-[По-русски](docs/RU.md) · [Documentation](docs/README.md) · [Beta 2](https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.2)
+[По-русски](docs/RU.md) · [Documentation](docs/README.md) · [Beta 3](https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.3)
 
 <img src="web/flow84.svg" width="420" alt="Lofree Flow84 with the Bluetooth shortcuts highlighted">
 
@@ -10,7 +10,8 @@
 - USB detects whether to use the Mac or Windows layout. Bluetooth keeps the last USB selection.
 - Bluetooth supports three paired devices and reports the battery level. There’s no 2.4 GHz receiver mode.
 - Vial supports Mod-Tap, Layer-Tap, Tap Dance, combos and 32 macros sharing 2 KiB. For example, you can set Caps Lock to send Esc on a tap and Ctrl on a hold.
-- The white backlight and RGB side lights turn off after 30 seconds on battery. The keyboard sleeps after 10 idle minutes when connected or 3 minutes when disconnected. The first key press wakes it without typing.
+- The white backlight and RGB side lights turn off after 10 seconds on battery. The keyboard sleeps after 30 idle minutes when connected or 3 minutes when disconnected. The first key press wakes it from that sleep without typing.
+- Fn + B shows the battery level on the side light. The front lamp breathes while charging. Fn + C also keeps it on when full, or turns it off.
 
 <details>
 <summary>Other supported features</summary>
@@ -20,13 +21,13 @@
 - Mouse keys, media and system controls, Caps Lock and charging indicators.
 - USB NKRO and boot protocol. Bluetooth supports six simultaneous keys plus modifiers.
 - Adjustable brightness, breathing, color, speed and lighting effects.
-- Low battery shutdown. Connect the cable or move the switch to wake the keyboard after shutdown.
+- A red side light after each key press at 10% battery or less, then low battery shutdown. Connect the cable or move the switch to wake the keyboard after shutdown.
 
 </details>
 
 ## Before installing
 
-This is an unofficial beta. I tested pairing, typing and reconnection after updates on one Flow84 with a Mac. I ran short sleep tests with the cable attached. So far I’ve only tested the browser installer and key wake from deep sleep in simulation. I haven’t verified Windows Bluetooth, battery life or a return to factory firmware on hardware.
+This is an unofficial beta. I tested pairing, typing, reconnection after updates and key wake from deep sleep on one Flow84 with a Mac. I ran the installer pages against the real keyboard through a local USB bridge, without Chrome’s own device picker. I haven’t verified Windows Bluetooth or battery life.
 
 **The browser installer resets your layout and may erase Bluetooth pairings.** A failed update can leave the keyboard unusable. Read the [recovery notes](docs/RECOVERY.md) first.
 
@@ -42,7 +43,7 @@ There’s also a [mirror](https://lofree-flow84-vial.perkycow8192.chatgpt.site).
 
 ## Return to stock firmware
 
-**Experimental, only for a Flow84 that originally ran OE915 v2.52.** I haven’t tested the return from Vial on hardware. If you don’t know the original version, stop here.
+**Experimental, only for a Flow84 that originally ran OE915 v2.52.** I made the round trip once on my keyboard with Beta 2, up to USB detection. I didn’t test factory typing or Bluetooth afterwards. If you don’t know the original version, stop here.
 
 Save your layout first. In the [USB installer](https://vsydorenko91.github.io/lofree-flow84-vial/#install), select **Restore stock · OE915 v2.52**. Choosing the Vial keyboard requests deletion of Bluetooth pairings **before** the upload. Select the bootloader, then confirm **Restore stock v2.52**. Old settings won’t come back.
 
@@ -65,14 +66,18 @@ Slow blinking means the slot is available. Fast blinking means the keyboard is l
 | Fn + N / M | Windows / Mac layout |
 | Fn + W A S D | Arrow keys |
 | Fn + F5 / F6 | Dim / brighten the keys |
+| Fn + B | Battery on the side light for two seconds: green, yellow at 50% or less, red at 20% or less |
+| Fn + C | Front lamp: while charging, also when full, off |
 | Fn + ← / → | Next side light effect / next hue |
 | F7–F12 on Mac | Playback and volume. Hold Fn for function keys |
+
+If you load a layout saved with an earlier beta, assign **Show charge** and **Front lamp** from the User tab yourself.
 
 To turn automatic layout switching back on, assign **Auto layer** to a key in Vial and press it.
 
 ## Development
 
-[Vial QMK](https://github.com/vial-kb/vial-qmk) handles key processing and remapping. I didn’t have a compatible BK3635 SDK, so I wrote the board drivers and [Bluetooth LE stack](docs/RADIO.md) from scratch. I kept the [factory USB bootloader](docs/BOOTLOADER.md). The application takes 61.9 KiB, or 69.9 KiB with the update header.
+[Vial QMK](https://github.com/vial-kb/vial-qmk) handles key processing and remapping. I didn’t have a compatible BK3635 SDK, so I wrote the board drivers and [Bluetooth LE stack](docs/RADIO.md) from scratch. I kept the [factory USB bootloader](docs/BOOTLOADER.md). The application takes 62.6 KiB, or 70.7 KiB with the update header.
 
 [Build instructions](docs/BUILD.md) · [Tests](docs/TESTING.md) · [Project history](docs/HISTORY.md) · [Issues](https://github.com/vsydorenko91/lofree-flow84-vial/issues)
 

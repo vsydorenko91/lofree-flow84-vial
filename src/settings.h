@@ -4,10 +4,11 @@
 #include <stdint.h>
 
 enum { HOST_AUTO, HOST_WINDOWS, HOST_MAC, HOSTS };
+enum { LAMP_CHARGING, LAMP_CABLE, LAMP_OFF, LAMPS };             // the front lamp
 typedef struct {
     uint8_t brightness, breathing, timeout, host, mac;          // mac: the last computer on the cable was one
     uint8_t effect, last_effect, speed, hue, saturation, value; // side strip
-    uint8_t spare;
+    uint8_t lamp;
 } Preferences;
 Preferences *preferences(void);
 void profile_load(void);

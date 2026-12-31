@@ -30,7 +30,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v0.1.0-beta.2 --pattern flow84.bin --dir out
+          gh release download v0.1.0-beta.3 --pattern flow84.bin --dir out
           node tests/web.mjs
           cp out/flow84.bin web/
       - uses: actions/upload-pages-artifact@v4

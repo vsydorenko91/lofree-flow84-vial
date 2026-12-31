@@ -29,6 +29,7 @@ bool power_measuring(void) { return adc; }
 // --- battery ------------------------------------------------------------------
 
 static void adc_on(void) {              // 0x1865c
+    at(AT_ADC_ON);
     GPIO(0x18)|=0x2000;
     GPIO(0x1c)|=0x200000;
     GPIO(0x18)&=0xdfdfffdfu;
@@ -43,6 +44,7 @@ static void adc_on(void) {              // 0x1865c
     gap=0;
 }
 static void adc_off(void) {             // 0x170ec
+    at(AT_ADC_OFF);
     ADC&=~7u;
     SYS(8)|=1;
     IRQ_ENABLE&=~ADC_IRQ;
@@ -193,6 +195,7 @@ __attribute__((noinline)) static void halt(void) { // 0x169f8
 static bool column_low(void) { return ((~GPIO(4)>>8)&0xff) || ((~GPIO(0x14)>>8)&0xfe); }
 
 void power_nap(void) {
+    at(AT_NAP);
     watchdog_stop();                    // 0x20e00: a suspended computer can take hours
     GPIO(0x24)&=~63u;                   // all rows low: any key pulls a column down
     wake_on(true);
@@ -229,7 +232,7 @@ bool power_doze(void) {
     wake_on(true);
     for (unsigned i=0; i<60; ++i) __asm__ volatile("nop");
     bool quiet=!column_low() && power_settled();
-    if (quiet) deep_halt();
+    if (quiet) { at(AT_HALT); deep_halt(); at(AT_AWAKE); }
     wake_done();
     GPIO(0x24)|=63;
     IRQ_ENABLE=others;
@@ -238,6 +241,7 @@ bool power_doze(void) {
 }
 
 void power_sleep(bool keys) {
+    at(AT_PLANNED);
     usb_detach();
     power_rest();
     watchdog_stop();

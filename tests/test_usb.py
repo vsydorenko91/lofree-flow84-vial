@@ -23,8 +23,9 @@ class Usb(unittest.TestCase):
     def setUpClass(cls):
         cls.Keyboard = vial.load()
 
-    def boot(self, store=None, trial=False, mac=True):
+    def boot(self, store=None, trial=False, mac=True, charged=True, adc=926):
         m = chip.boot(OUT/'trial' if trial else OUT, store=store)
+        m.charged, m.adc = charged, adc
         m.connect(mac=mac)
         m.run(3)
         m.log.clear()
@@ -287,7 +288,10 @@ class Usb(unittest.TestCase):
         self.assertEqual(self.app(m).underglow_effect, 2)
 
     def side(self, m):
-        return tuple(m.word(r) >> 16 for r in chip.PWM[1:4])[::-1]       # red, green, blue
+        return tuple(self.duty(m, r) for r in chip.PWM[1:4])[::-1]       # red, green, blue
+
+    def duty(self, m, r):
+        return m.word(r) >> 16 if m.word(0x806100) & 1 else 0
 
     def later(self, m, ms):
         """Move the clock of the effects, not the whole keyboard."""
@@ -365,9 +369,33 @@ class Usb(unittest.TestCase):
         m = self.boot()
         m.raw(7, 0, 0x45, 2, 0)
         m.run(2100)
-        self.assertEqual((self.side(m), m.word(chip.PWM[0]) >> 16), ((0, 0, 0), 0))
+        self.assertEqual((self.side(m), self.duty(m, chip.PWM[0])), ((0, 0, 0), 0))
         self.assertEqual(typed(m.tap((3, 1)))[0], (0, [4]))
         self.assertEqual((self.side(m), m.word(chip.PWM[0]) >> 16), ((255, 255, 255), 128))
+
+    def test_the_front_lamp_and_the_charge_on_the_strip(self):
+        LAMP = 0x806128
+        for charged, want in ((True, (False, True, False)), (False, (True, True, False))):
+            m = self.boot(charged=charged)
+            m.run(3000)
+            for on in want:
+                seen = set()
+                for _ in range(40):
+                    m.run(100)
+                    seen.add(self.duty(m, LAMP))
+                self.assertEqual(max(seen) > 0, on, (charged, seen))
+                self.assertEqual(len(seen) > 5, on and not charged)             # breathes only while charging
+                m.tap((5, 8), (4, 3), ms=8)                                     # Fn and C
+        for adc, colors in ((926, (0, 255)), (820, (255, 110)), (780, (255, 0))):
+            m = self.boot(adc=adc)
+            m.raw(7, 0x80, 0)                                                   # also with the strip off
+            m.run(3000)
+            self.assertEqual(self.side(m), (0, 0, 0))
+            m.tap((5, 8), (4, 5), ms=8)                                         # Fn and B
+            m.run(300)
+            self.assertEqual(self.side(m)[:2], colors, m.raw(8, 0, 0x42)[3])
+            m.run(2000)
+            self.assertEqual(self.side(m), (0, 0, 0))
 
     # --- the rest of the QMK functions ------------------------------------------
 
@@ -612,13 +640,16 @@ class Usb(unittest.TestCase):
         k.set_key(1, 1, 5, 'USER02')
         k.set_macro(b'abc\0'+bytes(k.macro_memory-4))
         flash.set_extras(ask, dict(backlight=90, breathing=1, side_effect=3, side_value=200, side_speed=99,
-                                   side_color=[170, 255], light_seconds=0, host='mac'))
+                                   side_color=[170, 255], light_seconds=0, host='mac', lamp='off'))
         saved = flash.backup(ask)
         self.assertEqual(saved['flow84']['side_color'], [170, 255])
         m = self.boot()
         flash.restore(ask, saved)
         m = self.boot(m.store())                         # still there after a restart
         self.assertEqual(flash.backup(ask), saved)
+        old = dict(saved, flow84={k: v for k, v in saved['flow84'].items() if k != 'lamp'})
+        flash.restore(ask, old)                         # from before there was a choice
+        self.assertEqual(flash.backup(ask)['flow84']['lamp'], 'charging')
         with self.assertRaises(ValueError):
             flash.check(dict(saved, uid=1))
         flash.report(ask)

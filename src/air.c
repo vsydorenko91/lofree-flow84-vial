@@ -12,7 +12,7 @@ bool air;
 static uint32_t begun, quiet, touched, held_since, halted, dozed, seen;
 static uint8_t held, part, start_time, lag=40;
 static bool slept;
-enum { SLEEP_CONNECTED=600000, SLEEP_ALONE=180000, FORGET_MS=2000, QUARTER=900000 };
+enum { SLEEP_CONNECTED=1800000, SLEEP_ALONE=180000, FORGET_MS=2000, QUARTER=900000 };
 
 static bool paired(void) { return memory.paired>>memory.slot&1; }
 
@@ -36,10 +36,10 @@ void air_report(Report *r) {
 }
 static void leave(uint8_t why) {        // the loader wipes the RAM, so the report goes to the flash
     if (ble_started()) ble_goodbye(0x15);       // the registers of a radio without power would hang the chip
-    air_report(&memory.report);
-    radio_stop();
     memory.before[1]=memory.before[0];
     memory.before[0]=memory.report.why;
+    air_report(&memory.report);
+    radio_stop();
     memory.report.why=why;
     memory.running=false;
     memory_save();
@@ -102,6 +102,7 @@ static unsigned milliseconds(void) {    // since the last call
         return 1;
     }
     uint32_t now=radio_clock(), passed=(now-seen)&TICKS;
+    if (passed) box_time(now);
     seen=now;
     if (!known || passed>TICKS/2) { known=true; return 0; }     // never backwards
     unsigned units=passed*5+part;       // 3.2 ticks each
@@ -139,7 +140,7 @@ static void battery(void) {
 // needs about 9 ms to start again, lag follows what was measured.
 static bool doze(void) {
     enum { LEAST=32, MOST=2560 };       // the watchdog waits for 1.5 s
-    if (!lights_dark() || power_measuring() || !profile_saved() || pairing_entering() || time_ms()-touched<300) return false;
+    if (!lights_dark() || power_measuring() || !profile_saved() || pairing_entering() || time_ms()-touched<1000) return false;
     unsigned pause=ble_quiet();
     if (pause<lag+LEAST) return false;
     pause-=lag;
@@ -154,6 +155,7 @@ static bool doze(void) {
 
 void air_step(void) {
     unsigned ms=milliseconds();
+    if (ms) at(AT_LOOP);
     ble_step();
     if (!ms) {                          // nothing to do before the next event but to look at the keys
         if (ble_pause()<6) return;
@@ -165,10 +167,12 @@ void air_step(void) {
     }
     uint16_t rows[6];
     bool pressed=false;
+    at(AT_KEYS);
     scan_rows(rows);
     for (unsigned r=0; r<6; ++r) pressed|=rows[r]!=0;
     if (pressed) touched=time_ms();
     ticks(ms,pressed);
+    at(AT_TICKS);
     ble_scan(rows);
     indicator();
     if (held && time_ms()-held_since>=FORGET_MS) { unsigned slot=held-1; held=0; choose(slot,true); }

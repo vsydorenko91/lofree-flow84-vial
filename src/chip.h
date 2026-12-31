@@ -33,6 +33,14 @@ bool store_program(uint32_t address, uint32_t word);
 void settings_read(void *data, unsigned size);          // a separate sector that updates do not erase
 bool settings_write(const void *data, unsigned size);   // nothing: only erase
 
+// The black box: where the firmware was when the watchdog had to restart it.
+enum { AT_LOOP=1, AT_EVENT, AT_ADVERT, AT_REST, AT_RESTED, AT_DOZE, AT_SLOW, AT_HALT, AT_AWAKE, AT_FAST, AT_DOZED,
+       AT_KEYS, AT_TICKS, AT_FLASH, AT_ADC_ON, AT_ADC_OFF, AT_NAP, AT_LINK, AT_PLANNED };
+void at(uint8_t place);
+void box_time(uint32_t clock);
+void box_start(void);                   // keeps what an unplanned end left behind
+const uint8_t *box_last(void);          // 28 bytes: how many, time, clock, the last 16 places
+
 // matrix.c
 void matrix_start(void);
 void scan_rows(uint16_t rows[6]);
@@ -62,6 +70,7 @@ void power_sleep(bool keys);            // until the cable, the lever or a key, 
 void lights_start(void);
 void lights_off(void);
 bool lights_dark(void);
+void lights_battery(void);              // show the charge on the strip for two seconds
 void lights_skip(unsigned ms);          // slept through
 void lights_update(bool active, bool pressed, bool tick);
 extern uint8_t lights_signal;           // of Bluetooth: 1 all dark, 2 white keys and a blue strip

@@ -6,7 +6,7 @@ The turning point was finding out what the factory loader needed from the applic
 
 The first reference was the OE915 v2.52 update bundled with the Lofree desktop updater. I extracted the application package and kept an unchanged copy for comparisons. The [original VIA project](https://github.com/vsydorenko91/lofree-flow-via) added remapping to that firmware. Lofree's code still ran the keyboard, including the radio.
 
-This gave me a working reference for USB behavior. In the hybrid project I went from the patched image back to stock and then installed the patch again. I checked that the keyboard appeared over USB and typed after each transfer. That round trip covered the **hybrid**. The standalone version later changed how Bluetooth settings are stored, so a factory rollback from this version remains unverified.
+This gave me a working reference for USB behavior. In the hybrid project I went from the patched image back to stock and then installed the patch again. I checked that the keyboard appeared over USB and typed after each transfer. That round trip covered the **hybrid**. The standalone version later changed how Bluetooth settings are stored, so I tested it separately. A return from Beta 2 to stock and back worked once on my keyboard, checked over USB only.
 
 ## 2. Separate the update file from the contents of the chip
 

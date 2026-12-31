@@ -231,6 +231,8 @@ uint16_t keycode_at_keymap_location_raw(uint8_t layer, uint8_t row, uint8_t col)
             case KC_1: return QK_KB_2;
             case KC_2: return QK_KB_3;
             case KC_3: return QK_KB_4;
+            case KC_C: return QK_KB_5;
+            case KC_B: return QK_KB_6;
             case KC_N: return DF(0);
             case KC_M: return DF(2);
         }
@@ -291,9 +293,11 @@ bool process_record_kb(uint16_t code, keyrecord_t *record) {
         return false;
     }
     if (code>=QK_KB_2 && code<=QK_KB_4) { air_key(code-QK_KB_2,pressed); return false; }
-    if (code!=QK_KB_0 && code!=QK_KB_1) return true;
+    if (code!=QK_KB_0 && code!=QK_KB_1 && code!=QK_KB_5 && code!=QK_KB_6) return true;
     if (!pressed) return false;
-    if (code==QK_KB_0) { p->host=HOST_AUTO; select_layers(); }
+    if (code==QK_KB_6) { lights_battery(); return false; }
+    if (code==QK_KB_5) p->lamp=(p->lamp+1)%LAMPS;
+    else if (code==QK_KB_0) { p->host=HOST_AUTO; select_layers(); }
     else p->timeout=p->timeout==0 ? 60 : p->timeout==60 ? 255 : 0;
     profile_changed();
     return false;
@@ -346,13 +350,15 @@ void vendor_request(uint8_t data[32]) {
             data[13]=memory.before[0];
             data[14]=memory.before[1];
             break;
-        case 0x080045: data[3]=p->timeout; data[4]=p->host; break;
+        case 0x080045: data[3]=p->timeout; data[4]=p->host; data[5]=p->lamp; break;
         case 0x070045:
             p->timeout=data[3];
             if (data[4]<HOSTS) p->host=data[4];
+            if (data[5]<LAMPS) p->lamp=data[5];
             select_layers();
             profile_changed();
             break;
+        case 0x08004a: memcpy(data+3,box_last(),28); break;             // black box
         case 0x080047: memcpy(data+3,&memory.report,sizeof memory.report); break;   // the last time on air
         case 0x080049:                  // 14 voltages from data[3]
             for (unsigned i=0; i<14 && data[3]+i<QUARTERS; ++i) memcpy(data+4+2*i,&memory.voltage[data[3]+i],2);

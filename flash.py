@@ -25,6 +25,9 @@ ROOT = Path(__file__).resolve().parent
 OURS, LOFREE, LOADER = (0x1209, 0x0002), (0x05ac, 0x024f), (0x3554, 0xf800)
 UID = int.from_bytes(b'FLOW84Q\x01', 'little')
 HOSTS = 'auto', 'windows', 'mac'
+LAMPS = 'charging', 'cable', 'off'          # when the front lamp is on
+PLACES = ('-', 'loop', 'event', 'advert', 'rest', 'rested', 'doze', 'slow clock', 'halt', 'awake', 'fast clock', 'dozed',
+          'keys', 'ticks', 'flash', 'adc on', 'adc off', 'nap', 'link', 'planned')
 WHY = 'on air', 'fell asleep', 'cable or lever', 'never on air', 'the radio did not start'
 
 
@@ -96,16 +99,16 @@ def keyboard(ask):
 def extras(ask):
     """What Vial does not put into its file."""
     get = lambda i, n=1: list(ask(packet(8, i))[2:2+n])
-    timeout, host = ask(packet(8, 0, 0x45))[3:5]
+    timeout, host, lamp = ask(packet(8, 0, 0x45))[3:6]
     return dict(backlight=get(9)[0], breathing=get(10)[0], side_effect=get(0x81)[0], side_value=get(0x80)[0],
-                side_speed=get(0x82)[0], side_color=get(0x83, 2), light_seconds=timeout, host=HOSTS[host])
+                side_speed=get(0x82)[0], side_color=get(0x83, 2), light_seconds=timeout, host=HOSTS[host], lamp=LAMPS[lamp] if lamp < len(LAMPS) else LAMPS[0])
 
 
 def set_extras(ask, e):
     for i, value in ((9, [e['backlight']]), (10, [e['breathing']]), (0x81, [e['side_effect']]),
                      (0x80, [e['side_value']]), (0x83, e['side_color']), (0x82, [e['side_speed']])):
         ask(packet(7, i, *value))
-    ask(packet(7, 0, 0x45, e['light_seconds'], HOSTS.index(e['host'])))
+    ask(packet(7, 0, 0x45, e['light_seconds'], HOSTS.index(e['host']), LAMPS.index(e['lamp'])))
 
 
 def backup(ask):
@@ -119,6 +122,8 @@ def backup(ask):
 def restore(ask, profile):
     """Write, wait until it is in the flash, read back."""
     check(profile)
+    if 'flow84' in profile:                 # older files do not know the lamp
+        profile = profile | dict(flow84=dict(lamp=LAMPS[0]) | profile['flow84'])
     k = keyboard(ask)
     if profile['macro'] != json.loads(k.save_layout())['macro'] and k.get_unlock_status() != 1:
         print('Hold Esc and Enter for five seconds to allow changing macros.', flush=True)
@@ -208,10 +213,18 @@ def readable(data):
                 last_reasons=[hex(r) for r in data[24:27]], started_after=data[27]/10, unplanned_restarts=restarts)
 
 
+def box(ask):
+    count, ms, clock, *places = struct.unpack('<3I16B', ask(packet(8, 0, 0x4a))[3:31])
+    if not count:
+        return 'no hang since the power came'
+    return f'{count} hangs, the last after {ms/1000:.0f} s at: '+' > '.join(PLACES[p] if p < len(PLACES) else str(p) for p in places)
+
+
 def report(ask):
     print(readable(ask(packet(8, 0, 0x47))[3:31]))
     state = ask(packet(8, 0, 0x42))
     print('the two times before it:', *(WHY[w] if w < len(WHY) else '-' for w in state[13:15]))
+    print('black box:', box(ask))
     history = [v for at in range(0, 48, 14) for v in struct.unpack('<14H', ask(packet(8, 0, 0x49, at))[4:32])][:48]
     while history and not history[0]:
         del history[0]

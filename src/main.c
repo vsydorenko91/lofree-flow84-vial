@@ -4,6 +4,7 @@
 #include "flow.h"
 
 static void start(void) {
+    box_start();
 #ifdef FLOW_TRIAL
     while (!loader_arm()) {}            // any reset from here on, a power cut too, starts the loader
 #endif

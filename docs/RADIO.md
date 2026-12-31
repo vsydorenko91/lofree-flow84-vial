@@ -60,6 +60,8 @@ The radio handles whitening, CRC and the 150 µs interframe interval. The receiv
 
 The CPU was waking immediately until the driver masked unrelated radio events. For deeper sleep, radio_doze and power_doze move timekeeping to the slow oscillator, set the wake timer and leave only event 5 enabled. The main oscillator can then stop while radio configuration and timekeeping survive. The CPU resumed roughly 9 ms after the alarm in the development tests. The firmware adjusts the wake margin as it runs.
 
+**The hang in Beta 1 and 2.** Between events the CPU stops for up to 1.25 ms, about 675 times a second while the lights are on. If the wake event arrived almost at the moment of the halt, the CPU never woke. The watchdog restarted the keyboard after about 1.5 seconds, and the computer reconnected a few seconds later. In use I saw two such restarts within 20 minutes. Aiming halts at that moment on the real board reproduced the hang within seconds. The event comes with every fourth tick of the 3200 Hz clock, so [radio.c](../src/radio.c) no longer halts during the last tick before it. The same test then completed 20,000 halts. The model in [chip.py](../tests/chip.py) now rejects a halt that close to the event.
+
 In one series of short trials, phase drift over 0.46 seconds was about 100 µs with sleep and 20 µs without it. Compensating for the measured drift reduced residual error to roughly ±10 µs. Missed first packets after sleep dropped from about 8% to 2–4% in those trials. These figures describe specific observations. Battery runtime and behavior across different hosts still need longer tests.
 
 ## Pairing and security

@@ -434,6 +434,24 @@ class Bluetooth(unittest.TestCase):
         m.run(3000)
         return m.store()
 
+    def test_a_low_battery_shows_red_and_saves_the_light(self):
+        def light():
+            return tuple(m.word(r) >> 16 & 255 if m.word(0x806100) & 1 else 0 for r in chip.PWM)
+        for adc, on in ((900, True), (700, False)):
+            m = self.boot()
+            m.adc = adc
+
+            async def story(desk):
+                await desk.pair(await desk.computer())
+                await desk.tap((3, 1))
+                white, blue, green, red = light()
+                self.assertEqual((white > 0, red > 0), (on, True), light())
+                await desk.ticks(2000)
+                self.assertEqual(any(light()), on)
+                await desk.ticks(9000)
+                self.assertFalse(any(light()))
+            play(m, story)
+
     def test_battery_history_and_an_empty_battery(self):
         m = self.boot(self.paired())
         steps(m, 5000)
@@ -480,6 +498,26 @@ class Bluetooth(unittest.TestCase):
         with self.assertRaises(AssertionError):
             m.raw(0x0b, *b'F84', 1)             # back to the stock
         self.assertEqual(m.flash.sector[512:], b'\xff'*512)
+
+    def test_the_black_box_keeps_the_last_steps_before_a_hang(self):
+        m = self.boot(self.paired())
+        steps(m, 3000)
+        for planned in (False, True):
+            if planned:
+                m.lever, m.cable = 'on', True
+                steps(m, 300)
+                self.assertEqual(m.state, 'reset')
+            n = chip.Machine((OUT/'flow84.bin').read_bytes(), m.sym, m.store(), cable=True, lever='on')
+            n.u.mem_write(0x407fc0, bytes(m.u.mem_read(0x407fc0, 64)))
+            self.assertEqual(n.cold(), 'running')
+            n.connect()
+            count, ms, _, *places = struct.unpack('<3I16B', n.raw(8, 0, 0x4a)[3:31])
+            if planned:
+                self.assertEqual(count, 0)
+            else:
+                self.assertEqual(count, 1)
+                self.assertGreater(ms, 2000)
+                self.assertTrue(set(places) <= set(range(1, 20)) and len(set(places)) > 2, places)
 
     def test_trial_goes_on_air_and_ends_in_the_loader(self):
         m = chip.boot(OUT/'trial', peer=Central())

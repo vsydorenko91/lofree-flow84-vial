@@ -11,4 +11,4 @@
 | See how the radio was brought up | [Bluetooth LE stack and radio](RADIO.md) · [По-русски](RADIO-RU.md) |
 | Build, run the tests or migrate settings | [Developer guide](BUILD.md) · [Evidence and tests](TESTING.md) |
 
-The numbers below refer to the first public beta. A later build can change the size and packet count. The loader observations come from a single original Flow84.
+The numbers below refer to Beta 3, except in the history pages. A later build can change the size and packet count. The loader observations come from a single original Flow84.

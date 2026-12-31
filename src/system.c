@@ -11,6 +11,33 @@ void delay_ms(unsigned ms) {
     }
 }
 
+// --- black box ---------------------------------------------------------------
+// The loader leaves the end of the RAM alone, so it survives everything but a loss of power.
+typedef struct { uint32_t count, ms, clock; uint8_t places[16]; } Box;
+typedef struct { uint32_t magic, next; Box now, last; } Boxes;
+_Static_assert(sizeof(Boxes)<=64, "black box");
+#define BOX ((volatile Boxes *)0x407fc0)
+uint32_t time_ms(void);
+void at(uint8_t place) {
+    unsigned n=BOX->next&15;
+    BOX->now.places[n]=place;
+    BOX->next=n+1;
+}
+void box_time(uint32_t clock) { BOX->now.ms=time_ms(); BOX->now.clock=clock; }
+void box_start(void) {
+    enum { MAGIC=0x464c4258 };
+    if (BOX->magic!=MAGIC) for (unsigned i=0; i<16; ++i) ((volatile uint32_t *)BOX)[i]=0;
+    else if (BOX->now.places[(BOX->next-1)&15]!=AT_PLANNED) {
+        BOX->last.ms=BOX->now.ms;
+        BOX->last.clock=BOX->now.clock;
+        ++BOX->last.count;
+        for (unsigned i=0; i<16; ++i) BOX->last.places[i]=BOX->now.places[(BOX->next+i)&15];     // oldest first
+    }
+    BOX->magic=MAGIC;
+    at(AT_PLANNED);                     // until the first step of the main loop
+}
+const uint8_t *box_last(void) { return (const uint8_t *)&BOX->last; }
+
 // --- watchdog and restart (0x19622, 0x1a7ec, 0x1933c, 0x1df14) -----------------
 
 #define WATCHDOG REG(0x806000u)
@@ -45,6 +72,7 @@ void usb_detach(void) {                 // 0x192f4
 }
 
 __attribute__((noinline)) void restart(void) {
+    at(AT_PLANNED);
     running=false;                      // armed before USB is touched: even a hang ends in a reset
     SYS(0x1c)=0;
     WATCHDOG=0x50;
@@ -59,6 +87,7 @@ __attribute__((noinline)) void restart(void) {
 enum { READ=0, START=1, PROGRAM=1<<2, ERASE=2<<2, SETTINGS=1<<5, COMMAND=0x7c };
 
 static bool flash(unsigned word, unsigned kind, uint32_t *data) {
+    if (kind&(PROGRAM|ERASE)) at(AT_FLASH);
     watchdog_feed();
     FLASH(8)=word;
     if (kind&PROGRAM) FLASH(0xc)=*data;

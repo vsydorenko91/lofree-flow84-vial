@@ -10,7 +10,7 @@ enum { NONE, SOLID, BREATH=2, MOOD=6, SWIRL=9, SNAKE=15, KNIGHT=21, XMAS=24, GRA
 
 uint8_t lights_signal;
 static bool lit, low;
-static uint16_t phase;
+static uint16_t phase, shown;
 static uint32_t idle, effect_time;
 
 // --- outputs --------------------------------------------------------------------
@@ -58,6 +58,7 @@ void lights_off(void) {
 
 bool lights_dark(void) { return !lit; }
 void lights_skip(unsigned ms) { idle+=ms; }
+void lights_battery(void) { shown=2000; }
 
 // --- effects of the strip ----------------------------------------------------------
 
@@ -116,20 +117,32 @@ void lights_update(bool active, bool pressed, bool tick) {
         phase=(phase+1)&4095;
         effect_time+=32+p->speed;       // speed 128 is one step per millisecond
         if (idle<255000) ++idle;
+        if (shown) --shown;
     }
     if (pressed || !active) idle=0;
     if (usb_suspended()) { lights_off(); return; }
     unsigned percent=power_percent();
     if (percent<=10) low=true;
     else if (percent>=15) low=false;
-    bool dark=!active || (!power_cable() && (low || (air && idle>=30000))) || (p->timeout && idle>=1000u*p->timeout);
+    bool dark=!active || (!power_cable() && (low || (air && idle>=10000u))) || (p->timeout && idle>=1000u*p->timeout);
     uint8_t duty[6]={0};                // white, blue, green, red, charging
     if (!dark) {
         unsigned wave=phase&2047;
         duty[0]=p->breathing ? p->brightness*(wave<=1024 ? wave : 2048-wave)>>10 : p->brightness;
         strip(duty+1);
     }
-    if (power_cable()) duty[4]=power_full() ? 255 : (phase<2048 ? phase : 4095-phase)>>3;
+    // Nearly empty: the lights stay off, and every key shows a red strip instead.
+    if (low && active && !power_cable() && idle<1500) duty[3]=64;
+    if (shown && active) {              // green, yellow from 50%, red from 20%
+        duty[1]=0;
+        duty[2]=percent>50 ? 255 : percent>20 ? 110 : 0;
+        duty[3]=percent>50 ? 0 : 255;
+    }
+    // The front lamp: breathes while charging, and steady when full if that is wanted.
+    if (power_cable() && p->lamp!=LAMP_OFF) {
+        if (!power_full()) duty[4]=(phase<2048 ? phase : 4095-phase)>>3;
+        else if (p->lamp==LAMP_CABLE) duty[4]=255;
+    }
     if (lights_signal) {
         duty[0]=duty[1]=lights_signal==2 ? 160 : 0;
         duty[2]=duty[3]=0;

@@ -1,6 +1,6 @@
 # Anatomy of a Flow84 update
 
-The first beta contains **63,374 bytes of application code and initialized data**. That is 61.9 KiB, including the keyboard core and Bluetooth. There are three useful measurements depending on what you are comparing.
+Beta 3 contains **64,122 bytes of application code and initialized data**. That is 62.6 KiB, including the keyboard core and Bluetooth. There are three useful measurements depending on what you are comparing.
 
 ## The file, the payload and the program
 
@@ -8,14 +8,14 @@ The first beta contains **63,374 bytes of application code and initialized data*
 |---|---:|---|
 | Container header | 8,192 | Host metadata and USB command templates. The host consumes this locally. |
 | Application prefix | 32 | First payload block at 0x2000 |
-| Linked .text | 63,352 | Instructions, read-only data, vectors and embedded Vial layout |
+| Linked .text | 64,100 | Instructions, read-only data, vectors and embedded Vial layout |
 | Initial .data | 22 | Values copied to RAM during startup |
-| Padding | 18 | Completes the final 32-byte transfer |
-| **Complete file** | **71,616** | **69.9 KiB** |
+| Padding | 6 | Completes the final 32-byte transfer |
+| **Complete file** | **72,352** | **70.7 KiB** |
 
-The USB payload is **63,424 bytes**. The first 8 KiB in the file happen to be the same size as the loader on the chip. They contain different things. Replacing the header with a loader dump would produce an invalid update.
+The USB payload is **64,160 bytes**. The first 8 KiB in the file happen to be the same size as the loader on the chip. They contain different things. Replacing the header with a loader dump would produce an invalid update.
 
-The first unused address after the payload is 0x117C0. That leaves 59,456 bytes before the profile area. The build reports 10,656 bytes up to the end of static RAM allocations and 22,112 bytes between that point and the stack top. The latter is a layout allowance, not a measurement of peak stack use.
+The first unused address after the payload is 0x11AA0. That leaves 58,720 bytes before the profile area. The build reports 10,656 bytes up to the end of static RAM allocations and 22,048 bytes between that point and the stack top. The latter is a layout allowance, not a measurement of peak stack use.
 
 ## Main flash on this board
 
@@ -33,7 +33,7 @@ All addresses here are byte offsets. The end of each range is exclusive.
 
 The chip has two more sectors in a separate settings address space. Settings sector A holds the update request and settings sector B can hold a Bluetooth backup. Both are separate from the two Vial profile copies in the table.
 
-The [historical loader model](https://github.com/vsydorenko91/lofree-flow-via/blob/b28d8c6034653fafa20bd9e42416500a5a34fad1/tests/test_bootloader_bounds.py) recorded 303 erase requests of 512 bytes, covering 0x2000 through 0x27DFF. That explains why even a 61.9 KiB program can erase a profile far beyond the last byte it writes. The application limit is deliberately lower than the loader's upload ceiling.
+The [historical loader model](https://github.com/vsydorenko91/lofree-flow-via/blob/b28d8c6034653fafa20bd9e42416500a5a34fad1/tests/test_bootloader_bounds.py) recorded 303 erase requests of 512 bytes, covering 0x2000 through 0x27DFF. That explains why even a 62.6 KiB program can erase a profile far beyond the last byte it writes. The application limit is deliberately lower than the loader's upload ceiling.
 
 ## How the builder creates the image
 
@@ -55,7 +55,7 @@ The host asks a running application to enter update mode, then waits for a new U
 | Complete | State 136 confirms completion | 100% in the progress bar alone is insufficient |
 | Restart | USB returns as Flow84 Vial. Test keys and open Vial. | Missing application or continued loader mode |
 
-Beta 2 uses one prepare report and 1,982 data reports. The Python representation includes the report ID in each 49-byte record. WebHID takes the ID separately and sends 48 bytes of data. [Protocol tests](../tests/web.mjs) compare a digest of the complete outgoing stream against the Python reference.
+Beta 3 uses one prepare report and 2,005 data reports. The Python representation includes the report ID in each 49-byte record. WebHID takes the ID separately and sends 48 bytes of data. [Protocol tests](../tests/web.mjs) compare a digest of the complete outgoing stream against the Python reference.
 
 ## What survives an update
 

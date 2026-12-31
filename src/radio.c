@@ -211,6 +211,7 @@ static int listen(const uint8_t *self, const RadioPacket *response) {
 }
 
 int radio_advertise(unsigned channel, RadioPacket packet, const RadioPacket *response) {
+    at(AT_ADVERT);
     int result=0;
     CHANGE(BB(0x48),3,0);
     enable(PHASE0);
@@ -254,10 +255,15 @@ void radio_rest(void) {
     IRQ_PENDING=RADIO_IRQ;
     uint32_t others=IRQ_ENABLE;
     IRQ_ENABLE=RADIO_IRQ;
+    // Measured: when the event comes within microseconds of the halt, the processor never
+    // wakes. The event comes with every fourth tick, so do not halt during the last one.
+    while (!(EVENTS&PHASE0) && (radio_clock()&3)==3) {}
     if (!(EVENTS&PHASE0)) {
+        at(AT_REST);
         SYS(0x04)=1;
         __asm__ volatile(".global radio_halt\nradio_halt:\nnop\nnop\nnop\nnop" ::: "memory");
     }
+    at(AT_RESTED);
     IRQ_ENABLE=others&~RADIO_IRQ;
     EVENT_MASK=0xf0000|EVENT_BASE|15;
     IRQ_PENDING=RADIO_IRQ;
@@ -271,19 +277,23 @@ static bool slow_clock(bool on) {
     return true;
 }
 int radio_doze(unsigned ticks) {
+    at(AT_DOZE);
     unsigned units=ticks/8;
     int late=-1;
     EVENT_MASK=~0u;
     if (slow_clock(true)) {
         EVENT_MASK=TIMER<<16|0xffff;
+        at(AT_SLOW);
         uint32_t from=radio_clock();
         CHANGE(BB(0xa0),0x3fff,units);
         EVENT_MASK=0xffff&~TIMER;
         if (power_doze() && EVENTS&TIMER) late=((radio_clock()-from)&TICKS)-units*8;
         EVENT_MASK=0xffff;
     }
+    at(AT_FAST);
     slow_clock(false);
     EVENT_MASK=0xffff0000|EVENT_BASE|15;
+    at(AT_DOZED);
     return late;
 }
 

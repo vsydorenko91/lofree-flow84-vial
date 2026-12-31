@@ -8,7 +8,7 @@ It helps to separate three questions. Can the host deliver the right bytes? Can 
 | Historical Unicorn tests using the private sample | Reset decisions, application boundaries and erase requests | Physical flash behavior under every power failure |
 | Public Unicorn tests with a modeled handoff | Application startup, key processing, USB, profile saves, loader requests and BLE behavior | The vendor loader's internal decisions or actual RF performance |
 | Browser tests in Chrome | Installer controls, filters, image validation and simulated USB exchanges | Browser permissions and a real end-to-end flash on every host |
-| Development keyboard and Mac | Pairing, typing, reconnecting after updates and short connected sleep tests | Windows Bluetooth, battery endurance, independent recovery or factory rollback from this application |
+| Development keyboard and Mac | Pairing, typing, reconnecting after updates, connected sleep with key wake, 20,000 processor halts aimed at the timing that used to hang, and one Beta 2 round trip to stock and back over USB | Windows Bluetooth, battery endurance, independent recovery, or typing and Bluetooth on the restored stock firmware |
 
 ## Reproduce the public checks
 
@@ -50,7 +50,7 @@ print('USB stream SHA-256', hashlib.sha256(b''.join(reports)).hexdigest())
 PY
 ~~~
 
-For v0.1.0-beta.2 expect 63,374 application bytes, 71,616 file bytes and 1,983 reports. The file digest is `8ebe4e7072fa298cab08a64838607ea897945f125aca13f201dca2c9d67d8e7f`. Compare it with the [published release](https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.2). Rebuilding modified sources will normally produce different results.
+For v0.1.0-beta.3 expect 64,122 application bytes, 72,352 file bytes and 2,006 reports. The file digest is `f650b5bbd4fe1633780e5b0862bb8866a7dd6084a2f9d2a4f7b679f38f46f454`. Compare it with the [published release](https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.3). Rebuilding modified sources will normally produce different results.
 
 ## Where to look in the tests
 

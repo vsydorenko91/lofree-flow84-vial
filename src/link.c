@@ -287,6 +287,7 @@ unsigned link_quiet(void) {
 }
 
 static void run_event(void) {
+    at(AT_EVENT);
     unsigned channel=next_channel();
     unsigned slack=EARLY+(((link.due-link.last)&TICKS)>>10);    // both clocks drift
     if (link.window) slack=EARLY;
@@ -362,6 +363,7 @@ static void run_event(void) {
         until=radio_clock()+3;
     }
     radio_close();
+    at(AT_LINK);
     if (link.ending) { close(link.ending); return; }
     advance();
 }

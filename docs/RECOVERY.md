@@ -17,7 +17,7 @@ The firmware starts at 0x2020 and the update payload at 0x2000. It uses the exis
 
 ## Factory firmware
 
-**Experimental.** I haven’t verified a return from QMK + Vial to stock on hardware. Only proceed on a first-generation Flow84 originally running OE915 v2.52. The USB loader cannot identify your original version. If you’re unsure, stop.
+**Experimental.** I returned from QMK + Vial to stock and back once on my own keyboard. Both firmwares appeared over USB. I didn’t test typing or Bluetooth on the restored stock firmware. Only proceed on a first-generation Flow84 originally running OE915 v2.52. The USB loader cannot identify your original version. If you’re unsure, stop.
 
 1. Save your Vial layout. Close keyboard tools, connect one board by USB and set the switch to ON or OFF.
 2. Open the [installer](https://vsydorenko91.github.io/lofree-flow84-vial/#install) and select **Restore stock · OE915 v2.52**. Leave the retry box unchecked on the first attempt.
