@@ -1,6 +1,6 @@
 # QMK + Vial для Lofree Flow84
 
-[English](../README.md) · [Документация](README.md) · [Бета-версия](https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.1)
+[English](../README.md) · [Документация](README.md) · [Бета-версия](https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.2)
 
 Я написал эту прошивку для своей Lofree Flow84 первого поколения (OE915, BK3635). Хотелось переназначать клавиши в [Vial](https://vial.rocks/) и по-прежнему пользоваться клавиатурой по Bluetooth.
 
@@ -42,7 +42,7 @@
 4. Нажми **Install firmware**. Дождись подтверждения записи, не закрывая вкладку и не отключая кабель.
 5. Когда появится **Flow84 Vial**, открой [Vial](https://vial.rocks/) по USB и загрузи раскладку. Если Vial попросит разблокировать клавиатуру, удерживай **Esc + Enter** пять секунд.
 
-Есть также [зеркало](https://lofree-flow84-vial.perkycow8192.chatgpt.site) и [автономный установщик](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer-restore.html) со встроенной прошивкой. При обновлении с предыдущей сборки этого проекта [утилита на Python](BUILD.md) может автоматически перенести профиль Vial.
+Есть также [зеркало](https://lofree-flow84-vial.perkycow8192.chatgpt.site) и [автономный установщик](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.2/flow84-installer.html) со встроенной прошивкой. При обновлении с предыдущей сборки этого проекта [утилита на Python](BUILD.md) может автоматически перенести профиль Vial.
 
 ## Возврат на заводскую прошивку
 

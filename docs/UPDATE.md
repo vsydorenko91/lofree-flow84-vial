@@ -55,7 +55,7 @@ The host asks a running application to enter update mode, then waits for a new U
 | Complete | State 136 confirms completion | 100% in the progress bar alone is insufficient |
 | Restart | USB returns as Flow84 Vial. Test keys and open Vial. | Missing application or continued loader mode |
 
-Beta 1 uses one prepare report and 1,982 data reports. The Python representation includes the report ID in each 49-byte record. WebHID takes the ID separately and sends 48 bytes of data. [Protocol tests](../tests/web.mjs) compare a digest of the complete outgoing stream against the Python reference.
+Beta 2 uses one prepare report and 1,982 data reports. The Python representation includes the report ID in each 49-byte record. WebHID takes the ID separately and sends 48 bytes of data. [Protocol tests](../tests/web.mjs) compare a digest of the complete outgoing stream against the Python reference.
 
 ## What survives an update
 

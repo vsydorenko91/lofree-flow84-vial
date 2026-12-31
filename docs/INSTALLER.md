@@ -4,7 +4,7 @@
 
 ## Offline option
 
-[Download flow84-installer-restore.html](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer-restore.html) from the official project release. Save the file, then open it in **desktop Chrome**. All scripts, the layout illustration and the firmware are inside this file. You do not need a web server or a separate BIN file.
+[Download flow84-installer.html](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.2/flow84-installer.html) from the official project release. Save the file, then open it in **desktop Chrome**. All scripts, the layout illustration and the firmware are inside this file. You do not need a web server or a separate BIN file.
 
 > This beta targets the original Flow84 OE915. Save your profile before starting. The browser resets layouts. A failed flash can leave the keyboard unusable. [Read about recovery](RECOVERY.md).
 
@@ -14,12 +14,14 @@ Select **Restore stock · OE915 v2.52** only if you know this was the original v
 
 ## Installing Vial
 
-1. Open the website or the downloaded HTML file in Chrome. Check that the page says **Flow84 Vial** and **Beta 1**. Confirm that you have the correct keyboard and saved your layout.
+1. Open the website or the downloaded HTML file in Chrome. Check that the page says **Flow84 Vial** and **Beta 2**. Confirm that you have the correct keyboard and saved your layout.
 2. Connect one board directly with a data cable. Set the switch to ON or OFF. Close Vial, VIA and any other updater.
 3. Click **Choose keyboard**. Select the compatible keyboard. The installer checks the image before requesting update mode. The device may disconnect and the keyboard will stop typing.
 4. Click **Choose bootloader**. Select the USB device that just appeared. If the board was already in loader mode, select it in step 3 and skip this step.
 5. Check that the device is your board. **Install firmware** starts erasing and writing the application. Do not disconnect the keyboard or close the tab. Wait for confirmation from the loader.
 6. Wait for the keyboard to restart. Test a few keys, then connect to [Vial](https://vial.rocks/) over USB. Restore your saved layout if needed.
+
+If choosing the loader fails after the keyboard restarts, the installer keeps the verified image. Check the acknowledgement again and click **Choose bootloader**. This does not send another reset request.
 
 ## If you get stuck
 

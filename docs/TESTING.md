@@ -44,7 +44,7 @@ print('USB stream SHA-256', hashlib.sha256(b''.join(reports)).hexdigest())
 PY
 ~~~
 
-For v0.1.0-beta.1 expect 63,374 application bytes, 71,616 file bytes and 1,983 reports. The file digest is `8ebe4e7072fa298cab08a64838607ea897945f125aca13f201dca2c9d67d8e7f`. Compare it with the [published release](https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.1). Rebuilding modified sources will normally produce different results.
+For v0.1.0-beta.2 expect 63,374 application bytes, 71,616 file bytes and 1,983 reports. The file digest is `8ebe4e7072fa298cab08a64838607ea897945f125aca13f201dca2c9d67d8e7f`. Compare it with the [published release](https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.2). Rebuilding modified sources will normally produce different results.
 
 ## Where to look in the tests
 

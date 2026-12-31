@@ -1,6 +1,6 @@
 # QMK + Vial for the Lofree Flow84
 
-[По-русски](docs/RU.md) · [Documentation](docs/README.md) · [Beta 1](https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.1)
+[По-русски](docs/RU.md) · [Documentation](docs/README.md) · [Beta 2](https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.2)
 
 <img src="web/flow84.svg" width="420" alt="Lofree Flow84 with the Bluetooth shortcuts highlighted">
 
@@ -38,7 +38,7 @@ This is an unofficial beta. I tested pairing, typing and reconnection after upda
 4. Click **Install firmware**. Keep the tab open and the cable connected until the installer confirms the upload.
 5. When **Flow84 Vial** appears, open [Vial](https://vial.rocks/) over USB and load your layout. If prompted to unlock the keyboard, hold **Esc + Enter** for five seconds.
 
-There’s also a [mirror](https://lofree-flow84-vial.perkycow8192.chatgpt.site) and an [offline installer](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.1/flow84-installer-restore.html) with the firmware included. For updates from an earlier build of this project, the [Python installer](docs/BUILD.md) can transfer your Vial profile automatically.
+There’s also a [mirror](https://lofree-flow84-vial.perkycow8192.chatgpt.site) and an [offline installer](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.2/flow84-installer.html) with the firmware included. For updates from an earlier build of this project, the [Python installer](docs/BUILD.md) can transfer your Vial profile automatically.
 
 ## Return to stock firmware
 

@@ -172,13 +172,18 @@ button.onclick = async () => {
     else await select();
   } catch (e) {
     status.className = 'error';
-    status.textContent = e.message + (restoring
-      ? ' If the board entered the loader during this restore, use the retry option.'
-      : ' Check the cable and try again. If the loader is visible, select it directly.');
+    if (stage === 1) {
+      // The app has already handed off to the loader. Keep the verified image.
+      status.textContent = e.message + ' Choose the bootloader again. The keyboard is already in update mode.';
+    } else {
+      status.textContent = e.message + (restoring
+        ? ' If the board entered the loader during this restore, use the retry option.'
+        : ' Check the cable and try again. If the loader is visible, select it directly.');
+      stage = 0;
+      loader = reports = undefined;
+    }
     agree.checked = false;
     log(status.textContent);
-    stage = 0;
-    loader = reports = undefined;
     bar.hidden = true;
   } finally {
     busy = false;

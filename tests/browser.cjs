@@ -28,6 +28,7 @@ const url = process.argv[2] || 'http://127.0.0.1:8098/';
           if (['retry','restore','remote'].includes(mode) && (filters.length!==1 ||
               filters[0].vendorId !== (requests || mode==='retry' ? 0x3554 : 0x1209))) throw Error('filters');
           const boot = requests++ || mode === 'loader' || mode === 'retry';
+          if (requests === 2 && ['vial','restore'].includes(mode)) throw Error('Loader selection failed');
           const vial = ['vial','restore','bad-bin','remote','blocked'].includes(mode);
           const reportId = boot ? 6 : vial ? 0 : 8;
           const items = [{reportCount: boot ? 48 : vial ? 32 : 16, reportSize:8}];
@@ -106,6 +107,16 @@ const url = process.argv[2] || 'http://127.0.0.1:8098/';
           if(mode==='wrong-source') assert.match(await page.textContent('#status'),/Unexpected device/);
         }
         else {
+          if (['vial','restore'].includes(mode)) {
+            await page.getByText('Choose bootloader',{exact:true}).click();
+            await page.waitForSelector('#status.error');
+            assert.match(await page.textContent('#status'), /Choose the bootloader again/);
+            assert.ok(await page.isDisabled('#target'));
+            assert.ok(await page.isDisabled('#go'));
+            assert.equal(await page.evaluate(()=>window.resets),1);
+            assert.equal(await page.evaluate(()=>window.writes),0);
+            await page.check('#agree');
+          }
           if(mode!=='loader' && mode!=='retry') await page.getByText('Choose bootloader',{exact:true}).click();
           assert.equal(await page.evaluate(()=>window.writes),0);
           await page.waitForSelector('.steps li:last-child[aria-current=step]');

@@ -1,3 +1,17 @@
+# v0.1.0-beta.2
+
+This update is for the installer. **If you already use Beta 1, there is no need to reflash.** I rebuilt `flow84.bin` and verified that it is byte-for-byte identical to Beta 1.
+
+- Fixed a problem where a failed USB loader selection sent you back to the keyboard picker after the keyboard had restarted. Confirm again to retry the loader step without another reset.
+- Added an experimental return to Lofree OE915 v2.52, with file verification and a retry option for interrupted restores.
+- Updated the interactive keyboard guide, offline installer and documentation.
+
+[Web installer](https://vsydorenko91.github.io/lofree-flow84-vial/#install) · [Download the offline installer](https://github.com/vsydorenko91/lofree-flow84-vial/releases/download/v0.1.0-beta.2/flow84-installer.html) · [Recovery instructions](https://github.com/vsydorenko91/lofree-flow84-vial/blob/v0.1.0-beta.2/docs/RECOVERY.md)
+
+For the original Flow84 OE915. Save your layout before installing. An interrupted update can leave the keyboard unusable. Only choose stock restore if your keyboard originally ran v2.52. Selecting the Vial keyboard for restore requests Bluetooth pairing deletion before upload. For offline restore you need the original BIN separately.
+
+I tested the USB installer with simulated devices. I haven’t verified a return from Vial to stock on hardware.
+
 # v0.1.0-beta.1
 
 First public beta for the **original Flow84 OE915**. The application takes just 61.9 KiB, including USB and Bluetooth LE.
