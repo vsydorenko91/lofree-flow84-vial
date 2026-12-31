@@ -1,44 +1,71 @@
-# Радио Flow84 (OE915)
+# Bluetooth LE on the Flow84
 
-Кода Lofree здесь нет. Назначение регистров выяснено из поведения заводской v2.52 и открытых заголовков родственного BK3633. Значения настройки приёмопередатчика взяты из заводской прошивки: это параметры микросхемы.
+[Русская версия](RADIO-RU.md) · [Project history](HISTORY.md) · [Test coverage](TESTING.md)
 
-## Регистры
+I developed the Flow84 port without access to a compatible BK3635 SDK. I used the behavior of the original OE915 v2.52 firmware and the public headers for the related BK3633 as clues. Some peripheral addresses differ between the chips. The register descriptions below are observations from the development board, not a vendor specification.
 
-| Адрес | Назначение |
+## What runs on the keyboard
+
+The Bluetooth LE stack was written for this keyboard. It handles the peripheral side of a keyboard connection. It does not aim to implement every Bluetooth profile.
+
+| Source | Responsibility |
 |---|---|
-| `0x800018 = 0`, `0x800030 = 2` | Питание блока |
-| `0x800038` бит 0 | Сброс при настройке |
-| `0x801400 + 4n` | Приёмопередатчик, номера n как `addXVR_Reg` в BK3633 |
-| `0x801490` | Биты 0–6 частота 2400 МГц + n, 7–10 мощность, 11–15 = 0x14 |
-| `0x801448`, `0x8014C0` биты 8–16 | Измерение и результат калибровки модулятора. На этой плате получилось `0x10010011` |
-| `0x82601C` | Часы 3200 Гц |
-| `0x826020` бит 5 | Перевести счёт времени на медленный генератор. Готовность: событие 15 |
-| `0x8260A0` биты 0–13 | Будильник, единица 2,5 мс, событие 5 |
-| `0x826028` | Младшая половина: 1 запрещает событие. Старшая: 1 сбрасывает событие n − 16 |
-| `0x82602C` | События: 0–3 фазы слота, 4 пакет принят, 6 пакет отправлен, 13 никого, 14 найден адрес доступа |
-| `0x826200`, `0x826400` | Буферы передачи и приёма |
-| `0x82A000` | 0 включить, 3 свой такт, 4 передача, 7 и 5–6 шифрование, 8 работа, 9 сброс, 16–21 номер канала |
-| `0x82A014`, `0x82A01C` | Адрес доступа и начальное значение CRC |
-| `0x82A018` бит 8 | Ошибка контрольной суммы |
-| `0x82A020`, `0x82A030`, `0x82A038` | Ключ, IV и счётчик пакетов AES-CCM |
-| `0x82A040`, `0x82A044` | Заголовок передаваемого и принятого пакета |
+| [keys.c](../src/keys.c) | QMK actions, active layers and reports for both transports |
+| [air.c](../src/air.c) | Wireless mode, device slots, connection indicators and sleep policy |
+| [ble.c](../src/ble.c) | Advertising, L2CAP, ATT/GATT, battery service and HID over GATT |
+| [pairing.c](../src/pairing.c) | LE Secure Connections, passkey entry and pairing state |
+| [link.c](../src/link.c) | Connection events, acknowledgements, control messages and timing |
+| [radio.c](../src/radio.c) | BK3635 radio initialization, calibration, packet buffers and timers |
+| [power.c](../src/power.c) | Power management, battery sampling and wake sources |
+| [storage.c](../src/storage.c) | Onboard profiles and saved Bluetooth state |
+| [crypto.c](../src/crypto.c) | Link encryption, message authentication and random number generation |
 
-Паузу 150 мкс, отбеливание и CRC выполняет железо. Приёмник после передачи открывается сам.
+The implementation uses [micro-ecc and tiny-AES-c](../licenses/README.md) for cryptographic primitives. Bumble is the independent peer used by the tests. It runs on the development computer. The shipping firmware has no dependency on Bumble, BTstack or the original Lofree application.
 
-## Что пришлось выяснить
+## Radio register notes
 
-- **Слот.** Часы компьютера и клавиатуры расходятся, пакет медленно смещается к краю слота 625 мкс и перестаёт приниматься. После каждого приёма его место читается из `0x826010` и записывается обратно, чтобы следующий пришёл на 256-й микросекунде. Значима только младшая половина регистра: без обрезки связь рвётся через полсекунды.
-- **Ключ считается 1,4 с.** iPhone и Mac сдаются через 0,72 с тишины. Поэтому соединение обслуживается изнутри расчёта (`ecc_yield`), вызов вставляет `build.py`. Ключ считается только при сопряжении, а не при каждом старте.
-- **Команды канала действуют несколько событий.** Принятые пакеты сразу попадают в очередь на 8 штук, команды выполняются, даже если всё остальное занято.
-- **Сон процессора.** Останов кончается сразу, если не закрыты все события, кроме фазы слота.
-- **Глубокий сон между событиями** (`radio_doze`, `power_doze`; в заводской `0x13b18`, `0x169c4`, `0x16a00`). Часы переводятся на медленный генератор, ставится будильник, запрещается всё, кроме события 5, и чип гасит основной генератор. Часы `0x82601C` идут всё это время, настройки радио сохраняются. Процессор продолжает работу примерно через 9 мс после будильника, запас подстраивается сам.
-- **Сдвиг после сна.** За 0,46 с пакет уходит на 100 мкс, без сна на 20 мкс, и всегда одинаково. Из-за этого терялось около 8% первых пакетов. Сдвиг запоминается и учитывается заранее, осталось около ±10 мкс и 2–4% потерь.
-- **150 мкс до ответа.** Между приёмом и ответом нельзя добавлять даже два деления: команды деления у ядра нет, ответ опаздывает, и связь рвётся.
-- **Код появляется только после отказа.** Mac и iPhone сразу подписываются на нажатия и просят сопряжение, только если подписка отклонена. Если её разрешить, соединение есть, а печати нет.
-- **Случайные числа.** Источник: шум АЦП батареи, около 0,9 бита на отсчёт. Засчитываются только изменившиеся отсчёты, по полбита, нужно 640. Пока USB спит, АЦП выключен, поэтому `air_begin()` включает его снова. Без этого подсветка мигала, а радио молчало.
+| Address | Observed use |
+|---|---|
+| `0x800018 = 0`, `0x800030 = 2` | Radio block power configuration |
+| `0x800038` bit 0 | Reset during initialization |
+| `0x801400 + 4n` | Transceiver registers, indexed like the BK3633 addXVR_Reg definitions |
+| `0x801490` | Bits 0–6 select the frequency offset above 2400 MHz, bits 7–10 control power and bits 11–15 use 0x14 |
+| `0x801448`, `0x8014C0` bits 8–16 | Modulator calibration measurement and result. The development board produced 0x10010011 |
+| `0x826010` | Receive phase within a 625 µs slot. Only the low half is used |
+| `0x82601C` | 3,200 Hz radio clock |
+| `0x826020` bit 5 | Switch timekeeping to the slow oscillator. Event 15 indicates readiness |
+| `0x8260A0` bits 0–13 | Wake timer in 2.5 ms units, event 5 |
+| `0x826028` | Low half masks events. A set bit in the high half clears the corresponding pending event |
+| `0x82602C` | Events 0–3 mark slot phases, 4 receive, 6 transmit, 13 no packet, 14 access address detected |
+| `0x826200`, `0x826400` | Transmit and receive buffers |
+| `0x82A000` | Enable, clock, transmit, encryption, activity and reset controls. Bits 16–21 select the channel |
+| `0x82A014`, `0x82A01C` | Access address and initial CRC value |
+| `0x82A018` bit 8 | CRC error |
+| `0x82A020`, `0x82A030`, `0x82A038` | AES-CCM key, IV and packet counter registers |
+| `0x82A040`, `0x82A044` | Transmit and receive packet headers |
 
-## Безопасность
+The radio handles whitening, CRC and the 150 µs interframe interval. The receiver opens automatically after transmission. Transceiver tuning values came from observations of the original firmware. Calibration results and timing margins can vary across boards.
 
-Единственный способ сопряжения: LE Secure Connections с кодом, который показывает компьютер. Без шифрования клавиатура не отдаёт ни одного отчёта о клавишах. Компьютер без ключа отключается через минуту. Ошибка подписи закрывает связь. Ключи по USB не читаются.
+## What made the connection reliable
 
-Совпадение с независимыми реализациями проверяют тесты: образец из спецификации, пакет `cryptography`, стек Bumble. Внешнего аудита не было.
+**Clock drift.** The computer and keyboard clocks drift apart. Without correction a packet eventually falls outside its slot. After reception the driver measures the phase and adjusts the next event toward 256 µs into the slot. Including the upper bits of the phase register made the connection drop after about half a second.
+
+**Pairing latency.** A public-key operation took about 1.4 seconds on this board. During testing the Mac and iPhone could give up after about 720 ms of silence. The [builder](../build.py) inserts an ecc_yield call in the generated micro-ecc source so the keyboard continues servicing the link during pairing. Reconnecting with a saved bond avoids repeating the full pairing exchange.
+
+**Deadlines.** An eight-packet queue lets incoming packets wait while urgent link control commands are handled. Some commands take effect at a specific future connection event. Even two additional divisions in the receive-to-transmit path could miss the 150 µs turnaround on this CPU.
+
+**Subscriptions.** The Mac and iPhone tried to subscribe to keyboard notifications before pairing. Requiring authentication for those reports prompted the host to request pairing. Allowing an early subscription could leave a connected keyboard that produced no input.
+
+## Staying connected while asleep
+
+The CPU was waking immediately until the driver masked unrelated radio events. For deeper sleep, radio_doze and power_doze move timekeeping to the slow oscillator, set the wake timer and leave only event 5 enabled. The main oscillator can then stop while radio configuration and timekeeping survive. The CPU resumed roughly 9 ms after the alarm in the development tests. The firmware adjusts the wake margin as it runs.
+
+In one series of short trials, phase drift over 0.46 seconds was about 100 µs with sleep and 20 µs without it. Compensating for the measured drift reduced residual error to roughly ±10 µs. Missed first packets after sleep dropped from about 8% to 2–4% in those trials. These figures describe specific observations. Battery runtime and behavior across different hosts still need longer tests.
+
+## Pairing and security
+
+The keyboard uses LE Secure Connections with a passkey displayed by the computer. Key reports require encryption. A peer without a usable key times out after a minute. A failed integrity check closes the link. Pairing keys stay out of Vial profile exports.
+
+The firmware samples noise from the battery ADC. Its internal readiness threshold counts 640 changed samples. The ADC must resume after USB suspend, otherwise the keyboard can flash its connection indicator without becoming ready to advertise. The sampling budget is an engineering assumption, not a certified entropy measurement.
+
+The tests compare behavior with specification examples, Python cryptography and the Bumble Bluetooth stack. There has been no independent security audit.

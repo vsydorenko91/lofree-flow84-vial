@@ -1,13 +1,18 @@
+# v0.1.0-beta.2
+
+- Retry bootloader selection after a USB error without restarting the keyboard again.
+- Restore the original OE915 v2.52 firmware with file verification and retry support.
+
+[Web installer](https://vsydorenko91.github.io/lofree-flow84-vial/) · [Recovery](https://github.com/vsydorenko91/lofree-flow84-vial/blob/main/docs/RECOVERY.md)
+
+Save your layout before installing. Stock restore is experimental and only for keyboards originally running v2.52. It clears Bluetooth pairings before upload.
+
 # v0.1.0-beta.1
 
-First public beta for the **original Flow84 OE915**. Limited to one tested hardware revision.
+First public beta of QMK + Vial for the original Lofree Flow84 (OE915).
 
-- Remap all 84 keys over USB in Vial. Eight layers, 32 macros and onboard autosave.
-- Type over USB or Bluetooth LE. Switch between three computers with Fn + 1, 2 or 3.
-- Use Mac and Windows layers, adjust white backlighting and side RGB, and let the keyboard sleep when idle.
+- USB and Bluetooth LE with three device slots
+- Eight layers, 32 macros and automatic layout saving
+- Mac and Windows layouts, backlighting and sleep
 
-[Install in the browser](https://vsydorenko91.github.io/lofree-flow84-vial/) · [Instructions](https://github.com/vsydorenko91/lofree-flow84-vial#readme) · [Recovery](https://github.com/vsydorenko91/lofree-flow84-vial/blob/main/docs/RECOVERY.md)
-
-**Save your layout first.** The browser install resets it. Factory settings and pairings may be lost. There is a risk of an unusable keyboard. Do not use on Flow Lite, Flow 2, Flow100 or unverified revisions. Bluetooth was tested on macOS. Windows Bluetooth, factory rollback and battery endurance remain unverified. WebHID tests used simulated devices.
-
-The installer uses the same `flow84.bin` as this release. `SHA256SUMS` covers the firmware and the full source bundle with pinned dependencies.
+[Web installer](https://vsydorenko91.github.io/lofree-flow84-vial/) · [Recovery](https://github.com/vsydorenko91/lofree-flow84-vial/blob/main/docs/RECOVERY.md)
