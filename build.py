@@ -17,7 +17,7 @@ PINNED = {QMK: ('vial-kb/vial-qmk', 'dd43959ae5c08d8a28d38a1acf7b04e86b14a344'),
           LOCAL/'vial-gui': ('vial-kb/vial-gui', 'aef8222a2d0429a183b2ed692d5f9efcfd383f08')}     # for vial.py only
 CODE, STORE = 0x2020, 0x20000                   # the program, and the settings behind it
 
-OWN = 'main matrix power lights system usb keys storage air ble pairing link radio crypto runtime'.split()
+OWN = 'main matrix power lights system usb keys storage air ble hidpp receiver pairing link radio crypto runtime'.split()
 CORE = '''action action_util action_tapping action_layer keymap_common keycode_config quantum bitwise via vial
  qmk_settings dynamic_keymap mousekey caps_word repeat_key layer_lock tri_layer send_string/send_string'''.split()
 PROCESS = '''default_layer tap_dance combo key_override repeat_key caps_word layer_lock auto_shift

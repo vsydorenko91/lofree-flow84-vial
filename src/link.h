@@ -7,6 +7,13 @@ typedef struct {
     uint32_t events, missed, skipped;           // skipped: the firmware was late
     uint32_t rested;                            // left out because nobody had anything to say
     uint8_t reasons[4];                         // HCI codes of the last disconnections
+    // for tools/bolt.py watch
+    uint16_t bad;                               // packets with a wrong checksum
+    uint16_t updates, late, maps;               // new times, those that came too late, new channels
+    uint16_t searches, found;                   // the other side was silent and looked for, and heard again
+    uint8_t silent;                             // the longest silence, in events
+    int8_t moved;                               // where it was found, in ticks from the expected time
+    uint16_t wait;                              // longest time a packet waited for its acknowledgement, in ticks
 } LinkCounters;
 extern LinkCounters link_count;
 bool link_active(void);

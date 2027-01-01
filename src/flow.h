@@ -35,6 +35,11 @@ void usb_wake(void);                    // the suspended computer, when a key wa
 // air.c: without a computer on the cable
 extern bool air;                        // USB is out of use until the next restart
 void air_begin(void);
+void air_enroll(bool check);
+void host_consumer_send(uint16_t usage);
+void keyboard_check(bool down);         // F18, which no computer uses
+bool air_enrolling(void);
+void air_cancel_key(void);
 void air_step(void);
 bool air_pump(void);
 void air_key(unsigned slot, bool pressed);

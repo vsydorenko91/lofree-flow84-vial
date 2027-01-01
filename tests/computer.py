@@ -30,7 +30,7 @@ class Central:
     def __init__(self, timeout=200, restless=0):
         self.timeout, self.restless = timeout, restless         # 10 ms; events between two channel maps
         self.controller, self.later, self.wanted, self.reply = None, deque(), None, None
-        self.adverts, self.wrong = [], 0
+        self.called, self.adverts, self.directed, self.wrong = False, [], [], 0
         self.reset()
 
     def reset(self):
@@ -46,6 +46,10 @@ class Central:
 
     def heard(self, access, header, body, now):
         if access == ADVERTISING:
+            if header & 15 == 1:
+                self.directed.append((header >> 7 & 1, body))
+                if self.wanted and self.due is None and self.called:    # a receiver that answers only to its name
+                    header, body = 0, body[:6]
             if header & 15 == 0:
                 self.adverts.append(body[:6])
                 self.later.append((self.advert, body[:6], body[6:]))
@@ -127,13 +131,14 @@ class Central:
         self.queue.append((3, b'\x01'+new+struct.pack('<H', at)))
         self.changes[at] = [lambda: setattr(self, 'map', new)]
 
-    def update(self, interval, latency, timeout, ahead=10):
+    def update(self, interval, latency, timeout, ahead=10, window=2, offset=4, shift=19):
+        self.moved = window > 2                 # the keyboard has to try both phases then
         at = self.n+ahead & 0xffff
-        self.send(3, struct.pack('<BBHHHHH', 0, 2, 4, interval, latency, timeout, at))
+        self.send(3, struct.pack('<BBHHHHH', 0, window, offset, interval, latency, timeout, at))
 
         def change():
             self.interval = interval
-            self.due += 16+3
+            self.due += shift
         self.changes[at] = [change]
 
     # --- encryption ---------------------------------------------------------------

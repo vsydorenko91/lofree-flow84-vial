@@ -11,17 +11,15 @@
 bool air;
 static uint32_t begun, quiet, touched, held_since, halted, dozed, seen;
 static uint8_t held, part, start_time, lag=40;
-static bool slept;
-enum { SLEEP_CONNECTED=1800000, SLEEP_ALONE=180000, FORGET_MS=2000, QUARTER=900000 };
-
-static bool paired(void) { return memory.paired>>memory.slot&1; }
+static bool slept, enrolling, checking, previous_bolt;
+enum { SLEEP_CONNECTED=7200000, SLEEP_ALONE=120000, FORGET_MS=2000, QUARTER=900000 };
 
 static unsigned share(uint32_t ticks) { return ticks/(time_ms()/1000+1)*10/32; }     // of the time in 1/1000
 void air_report(Report *r) {
     uint8_t restarts=memory.report.restarts;    // r may be that report
     memset(r,0,sizeof *r);
     r->restarts=restarts;
-    r->slot=memory.slot|paired()<<4|link_active()<<5|ble_ready()<<6|pairing_entering()<<7;
+    r->slot=air_slot()|air_paired()<<4|link_active()<<5|ble_ready()<<6|pairing_entering()<<7;
     r->battery=power_percent();
     r->ms=time_ms();
     r->start=start_time;
@@ -62,12 +60,41 @@ void air_begin(void) {
     begun=quiet=time_ms();
 }
 
+bool air_enrolling(void) { return enrolling; }
+
+static void forget_bolt(void) {
+    ++memory.bolt.generation;           // another address: to the receiver a new keyboard
+    memory.bolt.paired=false;
+    memset(memory.bolt.key,0,16);
+    memset(memory.bolt.peer,0,sizeof memory.bolt.peer);
+}
+// With the cable, for the tools. check: with the bond as it is, and two keys that mean nothing.
+void air_enroll(bool check) {
+    checking=check;
+    if (memory.bolt.paired && !check) forget_bolt();
+    memset(&memory.after,0,sizeof memory.after);
+    memset(&memory.session,0,sizeof memory.session);
+    previous_bolt=memory.bolt.selected;
+    memory.bolt.selected=true;
+    enrolling=true;
+    air_begin();
+}
+
+void air_cancel_key(void) { held=0; }
+
 // --- slots ----------------------------------------------------------------------
 
 static void choose(unsigned slot, bool forget) {
-    if (slot==memory.slot && !forget) return;
-    memory.slot=slot;
-    if (forget) {
+    if (slot==RECEIVER) { if (!receiver_known()) return; forget=false; }     // its key comes over USB
+    if (slot>BOLT || (slot==air_slot() && !forget)) return;
+    if (link_active()) {
+        ble_goodbye(0x13);
+        if (link_active()) return;
+    }
+    memory.bolt.selected=slot==BOLT;
+    if (slot!=BOLT) memory.slot=slot;
+    if (forget && slot==BOLT) forget_bolt();
+    else if (forget) {
         ++memory.generation[slot];      // another address: to the computers a new keyboard
         memory.paired&=~(1u<<slot);
         memset(memory.key[slot],0,16);
@@ -77,7 +104,7 @@ static void choose(unsigned slot, bool forget) {
 }
 // A tap selects the computer, two seconds make room for a new one.
 void air_key(unsigned slot, bool pressed) {
-    if (!air) return;
+    if (!air || enrolling) return;
     if (pressed) { held=slot+1; held_since=time_ms(); }
     else if (held==slot+1) { held=0; choose(slot,false); }
 }
@@ -87,8 +114,8 @@ void air_key(unsigned slot, bool pressed) {
 // between. They stay on while it waits for the code.
 static void indicator(void) {
     uint32_t now=time_ms();
-    bool on=pairing_entering() || (ble_patient() ? (now&2047)<100 : !(now>>(paired() ? 7 : 9)&1));
-    lights_signal=ble_ready() ? 0 : on ? 2 : 1;
+    bool on=pairing_entering() || (ble_patient() ? (now&2047)<100 : !(now>>(air_paired() ? 7 : 9)&1));
+    lights_signal=ble_ready() || (receiver_chosen() && !receiver_missing()) ? 0 : on ? 2 : 1;
 }
 
 // --- time -------------------------------------------------------------------------
@@ -179,14 +206,27 @@ void air_step(void) {
     if (pressed || pairing_entering() || power_cable()) quiet=time_ms();
     battery();
 #ifndef FLOW_TRIAL                      // a trial is told by the tools to begin, whatever the lever says
-    if (!power_wants_air()) {
-        if (!power_cable()) sleep(false);
+    static uint32_t idle;               // since when it does not work; five good seconds are enough
+    if (!ble_ready()) idle=time_ms();
+    if (enrolling && power_cable() && time_ms()-begun<60000 && time_ms()-idle<(checking ? 8000 : 5000)) {
+        uint32_t good=time_ms()-idle;
+        static bool down;
+        bool now=checking && good>=2000 && good<7000 && good/500&1;
+        if (now!=down) { down=now; host_consumer_send(now ? 0x2ff : 0); keyboard_check(now); }
+        if (!memory.session.connections || link_active() || time_ms()-begun<8000) return;
+    }
+    if (enrolling || !power_wants_air()) {
+        if (!power_cable()) sleep(power_lever()==LEVER_ON);
         leave(LEFT);
+        if (enrolling && !memory.bolt.paired && !previous_bolt) {
+            memory.bolt.selected=false;
+            memory_save();
+        }
         restart();                      // decides anew between USB and sleep
     }
 #endif
     if (!power_cable() && !power_percent()) sleep(false);       // empty: keys do not wake it any more
-    if (time_ms()-quiet>(ble_ready() ? SLEEP_CONNECTED : SLEEP_ALONE)) sleep(true);
+    if (time_ms()-quiet>(ble_ready() || receiver_chosen() ? SLEEP_CONNECTED : SLEEP_ALONE)) sleep(true);
 }
 
 bool air_pump(void) {                   // called from inside a scan

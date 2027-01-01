@@ -34,3 +34,10 @@ uint32_t radio_heard(void);                         // header of the received pa
 void radio_read(uint8_t *data, unsigned size);
 bool radio_send(uint32_t header, const uint8_t *data, unsigned size); // 150 us after it
 void radio_close(void);
+
+// The other side, used by receiver.c. Waits on an advertising channel for the device with
+// this address and sends the request 150 us after it. true: sent, its packet is in radio_packet.
+bool radio_find(unsigned channel, const uint8_t address[6], RadioPacket request, unsigned ticks);
+// One connection event that begins with our packet, at the next fourth tick of the clock.
+// 1: answered, see radio_heard and radio_read, 0: nothing, -1: damaged or not sent.
+int radio_call(unsigned channel, uint32_t access, uint32_t crc, uint32_t header, const uint8_t *data, unsigned size, uint32_t *sent);

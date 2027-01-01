@@ -640,14 +640,14 @@ class Usb(unittest.TestCase):
         k.set_key(1, 1, 5, 'USER02')
         k.set_macro(b'abc\0'+bytes(k.macro_memory-4))
         flash.set_extras(ask, dict(backlight=90, breathing=1, side_effect=3, side_value=200, side_speed=99,
-                                   side_color=[170, 255], light_seconds=0, host='mac', lamp='off'))
+                                   side_color=[170, 255], light_seconds=0, host='mac', lamp='off', strip_on_air=1))
         saved = flash.backup(ask)
         self.assertEqual(saved['flow84']['side_color'], [170, 255])
         m = self.boot()
         flash.restore(ask, saved)
         m = self.boot(m.store())                         # still there after a restart
         self.assertEqual(flash.backup(ask), saved)
-        old = dict(saved, flow84={k: v for k, v in saved['flow84'].items() if k != 'lamp'})
+        old = dict(saved, flow84={k: v for k, v in saved['flow84'].items() if k not in ('lamp', 'strip_on_air')})
         flash.restore(ask, old)                         # from before there was a choice
         self.assertEqual(flash.backup(ask)['flow84']['lamp'], 'charging')
         with self.assertRaises(ValueError):

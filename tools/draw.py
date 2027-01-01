@@ -8,7 +8,7 @@ labels = ['esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 prt ins del',
           '~ 1 2 3 4 5 6 7 8 9 0 - + delete home', 'tab Q W E R T Y U I O P [ ] | end',
           'caps A S D F G H J K L : ” enter pg↑', 'shift Z X C V B N M , . / shift ↑ pg↓',
           'ctrl win alt • alt fn ctrl ← ↓ →']
-out = ['''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 432" role="img" aria-label="Flow84 with Fn and the three Bluetooth slots highlighted">
+out = ['''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 432" role="img" aria-label="Flow84 with Fn and the wireless slots highlighted">
 <defs>
 <linearGradient id="frame" x2="0" y2="1"><stop stop-color="#f8f6e9"/><stop offset="1" stop-color="#b9b8b2"/></linearGradient>
 <linearGradient id="cap" x2=".2" y2="1"><stop stop-color="#fffef6"/><stop offset="1" stop-color="#eae6da"/></linearGradient>
@@ -30,10 +30,10 @@ for r, row in enumerate(rows):
             w=item['w']
             continue
         name=next(names)
-        face, ink = ('#ff733c','#251c15') if name in ('fn','1','2','3') else ('url(#cap)','#36353a')
+        face, ink = ('#ff733c','#251c15') if name in ('fn','1','2','3','4') else ('url(#cap)','#36353a')
         if name=='esc': face,ink='#2e3140','#fff'
         width=w*58-4
-        group = next((mode for mode, keys in [('bt','1 2 3'),('os','N M'),('nav','W A S D'),('light','F5 F6 ← →')] if name in keys.split()), 'key')
+        group = next((mode for mode, keys in [('bt','1 2 3 4'),('os','N M'),('nav','W A S D'),('light','F5 F6 ← →')] if name in keys.split()), 'key')
         out.append(f'<g class="{group}" transform="translate({x+2} {y+1})"><rect y="3" width="{width}" height="52" rx="8" fill="#a5a29b"/><rect width="{width}" height="49" rx="8" fill="{face}"/><text x="{width/2}" y="30" fill="{ink}">{name}</text></g>')
         x+=58*w
         w=1
@@ -53,7 +53,7 @@ banner = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 420" role=
 <text x="54" y="78" fill="#ff9567" font-size="18" letter-spacing="3">FLOW84   /   QMK + VIAL</text>
 <text x="50" y="173" font-size="76" letter-spacing="-4">Your layout.</text>
 <text x="50" y="248" font-size="76" letter-spacing="-4" fill="#ff8855">Unplugged.</text>
-<text x="54" y="329" font-size="22" fill="#dddfea" font-weight="400">84 keys   ·   8 layers   ·   3 Bluetooth devices</text>
+<text x="54" y="329" font-size="22" fill="#dddfea" font-weight="400">84 keys   ·   8 layers   ·   3 Bluetooth devices + Logi Bolt</text>
 </g>
 <g transform="translate(508 62) rotate(-5 348 150) scale(.695)">'''
 banner += '\n'.join(out).split('>',1)[1].rsplit('</svg>',1)[0] + '</g></svg>\n'

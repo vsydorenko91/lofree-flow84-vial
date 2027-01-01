@@ -1,6 +1,6 @@
 import { STOCK_SHA256, BOOT, NORMAL, RESET_DATA, RESET_REPORT_ID, buildReports, sha256Hex, upload } from './flasher-core.js';
 
-const digest = 'f650b5bbd4fe1633780e5b0862bb8866a7dd6084a2f9d2a4f7b679f38f46f454';
+const digest = '3c48ede6f839ed3d05ac4ea769d11d924bb3172e8baaceae51f641ca959aeef5';
 const VIAL = { vendorId: 0x1209, productId: 2, usagePage: 0xff60, usage: 0x61 };
 const STOCK = { vendorId: NORMAL.vendorId, productId: NORMAL.productId, usagePage: NORMAL.usagePage, usage: NORMAL.usage };
 const LOADER = { ...BOOT, usagePage: 0xff02, usage: 2 };
@@ -93,7 +93,7 @@ async function verify() {
     const response = await fetch('flow84.bin', {cache: 'no-store'});
     if (!response.ok) throw new Error('Cannot download the firmware.');
     bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.length !== 72352 || await sha256Hex(bytes) !== digest)
+    if (bytes.length !== 81440 || await sha256Hex(bytes) !== digest)
       throw new Error('Firmware verification failed. Reload the page.');
   }
   reports = buildReports(bytes);

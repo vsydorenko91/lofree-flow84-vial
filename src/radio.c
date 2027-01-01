@@ -19,7 +19,7 @@
 #define RX_STATE LE(0x18)               // bit 8: checksum error
 
 enum { PHASE0=1, PHASE1=4, TIMER=0x20, RECEIVED=0x10, SENT=0x40, NOTHING=0x2000, SYNC=0x4000, SLOW=0x8000 }; // bits of EVENTS
-enum { ENABLE=1, MASTER_CLOCK=8, SEND=0x10, RUN=0x100, RESET=0x200 };
+enum { ENABLE=1, ADVERTISING=8, SEND=0x10, RUN=0x100, RESET=0x200 };
 #define EVENT_BASE 0x9d20u
 
 // 3200 Hz, 28 bits. The counter changes while it is read, so two equal readings count.
@@ -216,7 +216,7 @@ int radio_advertise(unsigned channel, RadioPacket packet, const RadioPacket *res
     CHANGE(BB(0x48),3,0);
     enable(PHASE0);
     if (!wait(PHASE0,6)) return -1;
-    CHANGE(CONTROL,0,MASTER_CLOCK);
+    CHANGE(CONTROL,0,ADVERTISING);
     CHANGE(CONTROL,0,ENABLE);
     CHANGE(BB(0x20),0x40,0);
     enable(PHASE1);
@@ -301,12 +301,14 @@ unsigned radio_phase(void) {             // the address is to come 256 us into a
     return ((BB(0x10)&0xffff)%625+994)%625;     // the high half is something else
 }
 
+static unsigned frequency(unsigned channel) {           // 2400 MHz + n
+    return channel<11 ? 4+2*channel : channel<37 ? 6+2*channel : channel==37 ? 2 : channel==38 ? 26 : 80;
+}
 void radio_open(unsigned channel, uint32_t access, uint32_t crc, unsigned phase) {
-    unsigned n=channel<11 ? 4+2*channel : 6+2*channel;
-    CHANGE(XVR(0x24),0xf87f,n);         // full receive gain
+    CHANGE(XVR(0x24),0xf87f,frequency(channel));        // full receive gain
     CHANGE(CRC_INIT,0xffffff,crc);
     ACCESS=access;
-    CHANGE(CONTROL,MASTER_CLOCK|SEND|0x3f0000,channel<<16|ENABLE);
+    CHANGE(CONTROL,ADVERTISING|SEND|0x3f0000,channel<<16|ENABLE);
     restart_link();
     CHANGE(BB(0x20),0,0x40);
     BB(0x10)=phase;
@@ -352,4 +354,63 @@ void radio_close(void) {
     restart_link();
     clear(SENT|RECEIVED|SYNC|NOTHING);
     CHANGE(XVR(0x24),0xf800,0x14<<11);
+}
+
+// --- the other side -----------------------------------------------------------
+
+bool radio_find(unsigned channel, const uint8_t address[6], RadioPacket request, unsigned ticks) {
+    // Measured: the receiver hears next to nothing here unless something was transmitted just before
+    // (59 packets of a device against 1 in two seconds). So a short packet that asks for nothing goes first.
+    const uint8_t nothing[9]={request.data[0],request.data[1],request.data[2],request.data[3],request.data[4],request.data[5],2,1,4};
+    radio_advertise(channel,(RadioPacket){2|1<<6|sizeof nothing<<8,nothing},0);
+    uint32_t until=radio_clock()+ticks;
+    bool sent=false;
+    radio_open(channel,0x8e89bed6,0x555555,0);
+    load(request);                      // now, 150 us are short
+    for (int got; !sent && (got=radio_hear(until,0)); ) {
+        if (got<0 || (radio_heard()&15)) continue;
+        uint32_t low=REG(RX_BUFFER), high=REG(RX_BUFFER+4)&0xffff;
+        if (low!=(address[0]|address[1]<<8|address[2]<<16|(uint32_t)address[3]<<24) || high!=(address[4]|(uint32_t)address[5]<<8)) continue;
+        load(request);
+        CHANGE(CONTROL,0,ADVERTISING|SEND);
+        sent=wait(SENT,5);
+        CHANGE(CONTROL,SEND,0);
+        radio_read(radio_packet,sizeof radio_packet);
+    }
+    radio_close();
+    return sent;
+}
+
+int radio_call(unsigned channel, uint32_t access, uint32_t crc, uint32_t header, const uint8_t *data, unsigned size, uint32_t *when) {
+    int result=-1;
+    CHANGE(BB(0x48),3,0);
+    enable(PHASE0);
+    if (!wait(PHASE0,6)) return -1;
+    CHANGE(CONTROL,ADVERTISING,ENABLE);
+    CHANGE(BB(0x20),0x40,0);
+    enable(PHASE1);
+    if (!wait(PHASE1,6)) return -1;
+    CHANGE(CRC_INIT,0xffffff,crc);
+    CHANGE(CONTROL,0x3f0000,channel<<16);
+    ACCESS=access;
+    restart_link();
+    CHANGE(CONTROL,0,RUN);
+    CHANGE(TX_HEADER,0x1f1f0000,header|size<<24);
+    copy_out(data,size);
+    CHANGE(CONTROL,0,SEND);
+    CHANGE(XVR(0x24),0x7f,frequency(channel));
+    clear(SENT|RECEIVED|SYNC|NOTHING);
+    if (wait(SENT,12)) {
+        *when=radio_clock();
+        CHANGE(CONTROL,SEND,0);
+        CHANGE(BB(0x48),3,1);
+        CHANGE(XVR(0x24),0xf800,0x14<<11);
+        clear(SENT);
+        result=!wait(RECEIVED|NOTHING,4) || !(EVENTS&RECEIVED) ? 0 : RX_STATE>>8&1 ? -1 : 1;
+    }
+    CHANGE(CONTROL,SEND,0);
+    clear(SENT|RECEIVED|SYNC|NOTHING);
+    CHANGE(BB(0x48),3,0);
+    restart_link();
+    return result;
 }

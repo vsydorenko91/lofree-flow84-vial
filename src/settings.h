@@ -8,7 +8,7 @@ enum { LAMP_CHARGING, LAMP_CABLE, LAMP_OFF, LAMPS };             // the front la
 typedef struct {
     uint8_t brightness, breathing, timeout, host, mac;          // mac: the last computer on the cable was one
     uint8_t effect, last_effect, speed, hue, saturation, value; // side strip
-    uint8_t lamp;
+    uint8_t lamp:4, strip:4;                                    // strip: lit without the USB too
 } Preferences;
 Preferences *preferences(void);
 void profile_load(void);
@@ -19,7 +19,7 @@ void profile_step(void);                // once per millisecond, writes in small
 bool profile_saved(void);
 bool profile_blank(void);               // nothing was saved since the installation
 
-enum { SLOTS=3, QUARTERS=48 };
+enum { SLOTS=3, RECEIVER=3, BOLT=4, QUARTERS=40 };               // the fourth slot has no computer of its own
 typedef struct {                        // how Bluetooth is doing, or how it ended
     uint8_t why, slot, battery, restarts;                       // unplanned restarts
     uint32_t ms, events;
@@ -34,10 +34,24 @@ typedef struct {
     uint8_t base[4], generation[SLOTS], slot, paired, running;
     uint8_t before[2];                  // how the two times on air before the last one ended
     Report report;
+    uint8_t receiver[16];               // the key shared with the USB receiver
     uint16_t voltage[QUARTERS];         // every 15 minutes without a cable, 0 where it started
-    uint32_t check;
+    uint32_t check;                    // unchanged legacy prefix
+    struct {
+        uint32_t version;
+        uint8_t key[16], generation, paired, selected, layout;  // layout: what the receiver knows of the services
+        uint8_t peer[8];                // address of the receiver, type first
+        uint32_t crc;
+    } bolt;
+    // How the last meeting with a receiver went, for tools/bolt.py. Never codes, keys or contents.
+    struct { uint8_t connections, smp, local_error, peer_error, encrypted, subscribed, pad[2]; } session;
+    struct { uint8_t requests, errors, why, bad_op, bad_handle, directed, last[10][2], pad[2]; } after;
 } Memory;
 extern Memory memory;
+static inline unsigned air_slot(void) { return memory.bolt.selected ? BOLT : memory.slot; }
+static inline bool air_paired(void) {
+    return memory.bolt.selected ? memory.bolt.paired : (memory.paired>>memory.slot)&1;
+}
 void air_report(Report *now);
 void memory_load(void);
 void memory_save(void);

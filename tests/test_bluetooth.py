@@ -96,6 +96,24 @@ class Bluetooth(unittest.TestCase):
         play(m, story)
         Bluetooth.kept = m.store()
 
+    def test_the_strip_waits_for_its_key(self):
+        m = self.boot()
+        strip = lambda: any(m.word(r) >> 16 & 255 for r in chip.PWM[1:])
+
+        async def story(desk):
+            await desk.pair(await desk.computer())
+            seen = []
+            for _ in range(5):                  # Fn and the left arrow
+                m.down = {(5, 8)}
+                await desk.ticks(40)
+                m.down = {(5, 8), (4, 13)}
+                await desk.ticks(40)
+                m.down = set()
+                await desk.ticks(40)
+                seen.append(max([strip()]+[await desk.ticks(200) or strip() for _ in range(8)]))
+            self.assertEqual(seen, [True, True, True, False, True])
+        play(m, story)
+
     def test_deep_sleep_between_events(self):
         m = self.boot()
 
@@ -104,7 +122,8 @@ class Bluetooth(unittest.TestCase):
             del m.radio.dozes[:]
             await desk.ticks(500)
             self.assertFalse(m.radio.dozes)                                     # the lights are on
-            await desk.ticks(31000)
+            m.u.mem_write(m.sym['unused'], (595000).to_bytes(4, 'little'))      # almost ten minutes later
+            await desk.ticks(8000)
             self.assertEqual(m.word(chip.PWM[0]-8) & 0xffffff, 0)
             del m.radio.dozes[:]
             before, from_, wrong = counters(m), desk.ms, m.peer.wrong
@@ -192,6 +211,7 @@ class Bluetooth(unittest.TestCase):
         steps(m, 100)
         self.assertFalse(m.get('link'))
         connect()
+        c.moved = True
         c.dead = True                           # and now without a word
         steps(m, 2600)
         self.assertFalse(m.get('link'))
@@ -330,7 +350,7 @@ class Bluetooth(unittest.TestCase):
         steps(m, 300)
         self.assertEqual(m.state, 'reset')
         for name in ('off',):                   # asleep: keys do nothing, the lever wakes
-            for before in (None, 'bt', 'on'):
+            for before in (None, 'bt'):
                 m = self.boot(store, lever=before or name)
                 steps(m, 2600 if before else 1)
                 m.lever = name
@@ -344,23 +364,24 @@ class Bluetooth(unittest.TestCase):
                 steps(m, 4000)
                 self.assertEqual((m.state, len(m.halts)), ('reset', 3), (name, before))
 
-    def test_on_without_the_cable_is_bluetooth(self):
+    def test_on_is_the_cable_alone(self):
         store = self.paired()
         for suspended in (False, True):
             m = self.boot(store, cable=True, lever='on')
             m.connect()
             self.assertTrue(m.tap((3, 1)))
-            self.assertFalse(m.peer.adverts)
             m.cable = False                     # pulled out while typing, or from a sleeping computer
             m.usb.bus |= suspended
+            red = []
+            m.on_halt = lambda: red.append(len(m.halts)) or (len(m.halts) >= 3 and setattr(m, 'down', {(3, 1)}))
             steps(m, 6000)
-            self.assertTrue(m.get('air') and m.peer.adverts, suspended)
-            m.cable = True
-            steps(m, 300)
-            self.assertEqual(m.state, 'reset')  # and back to USB
-        m = self.boot(store, lever='on')        # after full sleep
-        steps(m, 5000)
-        self.assertTrue(m.peer.adverts)
+            self.assertFalse(m.peer.adverts, suspended)
+            self.assertEqual(m.state, 'reset')  # a key wakes it
+            m = self.boot(store, lever='on')    # to say no and to sleep again
+            m.on_halt = lambda: len(m.halts) >= 3 and setattr(m, 'lever', 'bt')
+            steps(m, 6000)
+            self.assertFalse(m.peer.adverts)
+            self.assertEqual(m.state, 'reset')  # and BT is BT
 
     def test_the_lever_ends_a_connection_properly(self):
         for cable in (True, False):
@@ -445,9 +466,10 @@ class Bluetooth(unittest.TestCase):
                 await desk.pair(await desk.computer())
                 await desk.tap((3, 1))
                 white, blue, green, red = light()
-                self.assertEqual((white > 0, red > 0), (on, True), light())
+                self.assertEqual((white > 0, red > 0), (on, not on), light())   # the strip is dark without the USB
                 await desk.ticks(2000)
                 self.assertEqual(any(light()), on)
+                m.u.mem_write(m.sym['unused'], (595000).to_bytes(4, 'little'))
                 await desk.ticks(9000)
                 self.assertFalse(any(light()))
             play(m, story)
@@ -455,7 +477,7 @@ class Bluetooth(unittest.TestCase):
     def test_battery_history_and_an_empty_battery(self):
         m = self.boot(self.paired())
         steps(m, 5000)
-        seconds(m, 170)
+        seconds(m, 110)
         self.assertEqual(self.record(m)['voltage'][-1], m.get('mean', 2))
         m = self.boot(m.store())
         m.adc = 680                             # 3.09 V

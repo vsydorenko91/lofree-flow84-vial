@@ -139,8 +139,12 @@ static uint8_t place;                   // sector of the newest copy
 enum { KEPT=0x464c4d31, RING=0x24000, PLACES=(STORE_END-SECTOR-RING)/SECTOR };  // the last one cannot be written
 _Static_assert(sizeof(Memory)<=SECTOR && sizeof(Memory)%4==0, "one sector");
 
+#define BOLT_VERSION 0x32544c42u         // 1 had other report formats: pair again
+static uint32_t bolt_crc(const Memory *m) {
+    return check(m->check,(const uint32_t *)&m->bolt,offsetof(Memory,bolt.crc)/4- offsetof(Memory,bolt)/4);
+}
 static bool good(const Memory *m) {
-    return m->format==KEPT && m->check==check(~0u,(const uint32_t *)m,offsetof(Memory,check)/4);
+    return m->slot<=RECEIVER && m->format==KEPT && m->check==check(~0u,(const uint32_t *)m,offsetof(Memory,check)/4);
 }
 bool memory_kept(void) {
     Memory copy;
@@ -158,6 +162,12 @@ void memory_load(void) {
         place=i;
     }
     if (!found) { memset(&memory,0,sizeof memory); memory.report.why=EMPTY; }
+    if (memory.bolt.version!=BOLT_VERSION || memory.bolt.crc!=bolt_crc(&memory)) {
+        // The receiver may remember the old address with the old formats, so it is not used again.
+        uint8_t next=memory.bolt.version==BOLT_VERSION-0x1000000u ? memory.bolt.generation+1 : 0;
+        memset(&memory.bolt,0,sizeof memory.bolt);
+        memory.bolt.generation=next;
+    }
     if (memory.running) ++memory.report.restarts;       // nobody ended the last time on air
     memory.running=false;
 }
@@ -165,11 +175,15 @@ void memory_save(void) {
     memory.format=KEPT;
     ++memory.sequence;
     memory.check=check(~0u,(const uint32_t *)&memory,offsetof(Memory,check)/4);
+    memory.bolt.version=BOLT_VERSION;
+    memory.bolt.crc=bolt_crc(&memory);
     for (unsigned tries=0; tries<3; ++tries) {
         place=(place+1)%PLACES;
         uint32_t base=RING+place*SECTOR;
         bool ok=store_erase(base);
-        for (unsigned i=0; ok && i<sizeof memory/4; ++i) ok=store_program(base+4*i,((const uint32_t *)&memory)[i]);
+        for (unsigned i=0; ok && i<sizeof memory/4; ++i)
+            if (i!=offsetof(Memory,check)/4) ok=store_program(base+4*i,((const uint32_t *)&memory)[i]);
+        if (ok) ok=store_program(base+offsetof(Memory,check),memory.check);
         if (ok) return;
     }
 }

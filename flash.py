@@ -55,12 +55,21 @@ def wait(ids, page, seconds=20):
     raise FlashError(f'USB {ids[0]:04x}:{ids[1]:04x} did not appear')
 
 
+def opened(path):
+    """hidapi takes a device away from macOS unless it is told not to. A mouse would stop with that."""
+    import ctypes
+    import hid
+    if sys.platform == 'darwin':
+        ctypes.CDLL(hid.__file__).hid_darwin_set_open_exclusive(0)
+    device = hid.device()
+    device.open_path(path)
+    return device
+
+
 class Port:
     """An open HID interface."""
     def __init__(self, path):
-        import hid
-        self.device = hid.device()
-        self.device.open_path(path)
+        self.device = opened(path)
 
     def __enter__(self): return self
     def __exit__(self, *a): self.device.close()
@@ -99,16 +108,16 @@ def keyboard(ask):
 def extras(ask):
     """What Vial does not put into its file."""
     get = lambda i, n=1: list(ask(packet(8, i))[2:2+n])
-    timeout, host, lamp = ask(packet(8, 0, 0x45))[3:6]
+    timeout, host, lamp, strip = ask(packet(8, 0, 0x45))[3:7]
     return dict(backlight=get(9)[0], breathing=get(10)[0], side_effect=get(0x81)[0], side_value=get(0x80)[0],
-                side_speed=get(0x82)[0], side_color=get(0x83, 2), light_seconds=timeout, host=HOSTS[host], lamp=LAMPS[lamp] if lamp < len(LAMPS) else LAMPS[0])
+                side_speed=get(0x82)[0], side_color=get(0x83, 2), light_seconds=timeout, host=HOSTS[host], lamp=LAMPS[lamp] if lamp < len(LAMPS) else LAMPS[0], strip_on_air=strip)
 
 
 def set_extras(ask, e):
     for i, value in ((9, [e['backlight']]), (10, [e['breathing']]), (0x81, [e['side_effect']]),
                      (0x80, [e['side_value']]), (0x83, e['side_color']), (0x82, [e['side_speed']])):
         ask(packet(7, i, *value))
-    ask(packet(7, 0, 0x45, e['light_seconds'], HOSTS.index(e['host']), LAMPS.index(e['lamp'])))
+    ask(packet(7, 0, 0x45, e['light_seconds'], HOSTS.index(e['host']), LAMPS.index(e['lamp']), e['strip_on_air']))
 
 
 def backup(ask):
@@ -122,8 +131,8 @@ def backup(ask):
 def restore(ask, profile):
     """Write, wait until it is in the flash, read back."""
     check(profile)
-    if 'flow84' in profile:                 # older files do not know the lamp
-        profile = profile | dict(flow84=dict(lamp=LAMPS[0]) | profile['flow84'])
+    if 'flow84' in profile:                 # older files do not know the last two
+        profile = profile | dict(flow84=dict(lamp=LAMPS[0], strip_on_air=0) | profile['flow84'])
     k = keyboard(ask)
     if profile['macro'] != json.loads(k.save_layout())['macro'] and k.get_unlock_status() != 1:
         print('Hold Esc and Enter for five seconds to allow changing macros.', flush=True)
@@ -147,6 +156,14 @@ def restore(ask, profile):
     different = [part for part in now if part in profile and now[part] != profile[part]]
     if different:
         raise FlashError(f'reads back differently: {different}')
+
+
+def upgrade(profile):
+    """New keys of this release on places that the profile leaves free: Fn+4 Bolt, Fn+5 the own receiver."""
+    for layer in profile['layout'][1], profile['layout'][3]:
+        for column, key in ((4, 'USER08'), (5, 'USER07')):
+            if layer[1][column] in ('KC_TRNS', 'USER07', 'USER08'):
+                layer[1][column] = key
 
 
 def store(path, profile):
@@ -194,8 +211,11 @@ def install(image, profile=None):
         path = ROOT/'local/profiles'/time.strftime('%Y%m%d-%H%M%S.vil')
         store(path, profile)
         print('settings saved to', path.relative_to(ROOT))
+        upgrade(profile)
     write(image)
-    with Port(wait(OURS, 0xff60)) as p:
+    path=wait(OURS, 0xff60)
+    time.sleep(1)
+    with Port(path) as p:
         if profile:
             restore(p.ask, profile)
             print('settings restored and verified')

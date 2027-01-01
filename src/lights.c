@@ -8,10 +8,12 @@
 
 enum { NONE, SOLID, BREATH=2, MOOD=6, SWIRL=9, SNAKE=15, KNIGHT=21, XMAS=24, GRADIENT=25, TEST=35, ALTERNATING=36 };
 
+enum { AIR_MS=600000 };                 // without the USB dark after ten minutes, as in Keychron's firmware
+
 uint8_t lights_signal;
 static bool lit, low;
-static uint16_t phase, shown;
-static uint32_t idle, effect_time;
+static uint16_t phase, shown, refused;
+static uint32_t unused, effect_time;
 
 // --- outputs --------------------------------------------------------------------
 
@@ -57,8 +59,9 @@ void lights_off(void) {
 }
 
 bool lights_dark(void) { return !lit; }
-void lights_skip(unsigned ms) { idle+=ms; }
+void lights_skip(unsigned ms) { unused+=ms; }
 void lights_battery(void) { shown=2000; }
+void lights_refuse(void) { refused=800; }
 
 // --- effects of the strip ----------------------------------------------------------
 
@@ -116,23 +119,24 @@ void lights_update(bool active, bool pressed, bool tick) {
         power_tick();
         phase=(phase+1)&4095;
         effect_time+=32+p->speed;       // speed 128 is one step per millisecond
-        if (idle<255000) ++idle;
+        if (unused<AIR_MS) ++unused;
         if (shown) --shown;
+        if (refused) --refused;
     }
-    if (pressed || !active) idle=0;
-    if (usb_suspended()) { lights_off(); return; }
+    if (pressed || !active) unused=0;
+    if (usb_suspended() && !refused) { lights_off(); return; }
     unsigned percent=power_percent();
     if (percent<=10) low=true;
     else if (percent>=15) low=false;
-    bool dark=!active || (!power_cable() && (low || (air && idle>=10000u))) || (p->timeout && idle>=1000u*p->timeout);
+    bool dark=!active || (!power_cable() && (low || (air && unused>=AIR_MS))) || (p->timeout && unused>=1000u*p->timeout);
     uint8_t duty[6]={0};                // white, blue, green, red, charging
     if (!dark) {
         unsigned wave=phase&2047;
         duty[0]=p->breathing ? p->brightness*(wave<=1024 ? wave : 2048-wave)>>10 : p->brightness;
-        strip(duty+1);
+        if (!air || p->strip) strip(duty+1);
     }
     // Nearly empty: the lights stay off, and every key shows a red strip instead.
-    if (low && active && !power_cable() && idle<1500) duty[3]=64;
+    if (low && active && !power_cable() && unused<1500) duty[3]=64;
     if (shown && active) {              // green, yellow from 50%, red from 20%
         duty[1]=0;
         duty[2]=percent>50 ? 255 : percent>20 ? 110 : 0;
@@ -146,6 +150,10 @@ void lights_update(bool active, bool pressed, bool tick) {
     if (lights_signal) {
         duty[0]=duty[1]=lights_signal==2 ? 160 : 0;
         duty[2]=duty[3]=0;
+    }
+    if (refused) {
+        memset(duty,0,sizeof duty);
+        duty[3]=refused/200&1 ? 255 : 0;
     }
     bool any=duty[0]|duty[1]|duty[2]|duty[3]|duty[4];
     if (any!=lit) any ? pwm_on() : pwm_off();   // its clock costs current in the dark too
@@ -186,6 +194,18 @@ bool lights_key(uint16_t code) {
     static const uint8_t plain[]={SOLID,BREATH+1,MOOD+1,SWIRL+2,SNAKE+2,KNIGHT+1,XMAS,GRADIENT,TEST};
     Preferences *p=preferences();
     unsigned n=0;
+    // Without the USB the strip stays dark until one of its keys is pressed, and the step to "none" ends that.
+    if (air && code>=QK_UNDERGLOW_TOGGLE) {
+        bool last=code==QK_UNDERGLOW_TOGGLE || (code==QK_UNDERGLOW_MODE_NEXT && p->effect==ring[2]) ||
+                  (code==QK_UNDERGLOW_MODE_PREVIOUS && p->effect==ring[0]);
+        bool was=p->strip;
+        p->strip=!was || !last;
+        if (!was || last) {
+            if (!p->effect || last) lights_effect(SOLID);
+            profile_changed();
+            return true;
+        }
+    }
     switch (code) {
         case QK_BACKLIGHT_ON: if (p->brightness) break; // fall through
         case QK_BACKLIGHT_TOGGLE: p->brightness=p->brightness ? 0 : steps[2]; break;

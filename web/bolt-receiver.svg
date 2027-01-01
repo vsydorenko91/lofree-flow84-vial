@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64" role="img" aria-label="A small USB receiver with radio waves">
+<defs>
+<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#f1f3f7"/><stop offset="1" stop-color="#a9afbd"/></linearGradient>
+<linearGradient id="body" x2="0" y2="1"><stop stop-color="#454b5c"/><stop offset="1" stop-color="#1d212c"/></linearGradient>
+</defs>
+<rect x="6" y="18" width="38" height="28" rx="2.5" fill="url(#metal)" stroke="#7b8292" stroke-width="1.5"/>
+<rect x="15" y="24" width="7" height="6" rx="1" fill="#5d6475"/><rect x="15" y="34" width="7" height="6" rx="1" fill="#5d6475"/>
+<path d="M43 14h15a13 13 0 0 1 13 13v10a13 13 0 0 1-13 13H43z" fill="url(#body)"/>
+<circle cx="57" cy="32" r="3.5" fill="#b6e34b"/>
+<g fill="none" stroke="#7fae1e" stroke-width="4.5" stroke-linecap="round"><path d="M81 23a14 14 0 0 1 0 18"/><path d="M91 16a25 25 0 0 1 0 32"/><path d="M101 9a36 36 0 0 1 0 46"/></g>
+</svg>

@@ -23,7 +23,7 @@ bool power_full(void) { return full; }
 uint8_t power_percent(void) { return percent; }
 uint16_t power_raw(void) { return mean; }
 uint8_t power_lever(void) { return lever; }
-bool power_wants_air(void) { return lever==LEVER_BT || (lever==LEVER_ON && !plugged); }
+bool power_wants_air(void) { return lever==LEVER_BT; }
 bool power_measuring(void) { return adc; }
 
 // --- battery ------------------------------------------------------------------

@@ -2,7 +2,7 @@
 from pathlib import Path
 from html import escape
 
-KEYS = {'bt': ('1','2','3'), 'os': ('N','M'), 'nav': ('W','A','S','D'), 'light': ('F5','F6','←','→')}
+KEYS = {'bt': ('1','2','3','4'), 'os': ('N','M'), 'nav': ('W','A','S','D'), 'light': ('F5','F6','←','→')}
 
 def render(rows, labels):
     svg = ['''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 432">

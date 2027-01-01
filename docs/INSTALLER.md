@@ -10,7 +10,7 @@ Select **Restore stock · OE915 v2.52** only if you know this was the original v
 
 ## Installing Vial
 
-1. Open the website in Chrome. Check that the page says **Flow84 Vial** and **Beta 3**. Confirm that you have the correct keyboard and saved your layout.
+1. Open the website in Chrome. Check that the page says **Flow84 Vial** and **Beta 4**. Confirm that you have the correct keyboard and saved your layout.
 2. Connect one board directly with a data cable. Set the switch to ON or OFF. Close Vial, VIA and any other updater.
 3. Click **Choose keyboard**. Select the compatible keyboard. The installer checks the image before requesting update mode. The device may disconnect and the keyboard will stop typing.
 4. Click **Choose bootloader**. Select the USB device that just appeared. If the board was already in loader mode, select it in step 3 and skip this step.

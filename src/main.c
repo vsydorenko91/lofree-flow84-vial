@@ -45,7 +45,17 @@ static void offline(bool busy) {
     lights_update(false,false,true);
     if (power_cable()) unplugged=0;
     else if (++unplugged>100) {
-        if (power_wants_air()) air_begin(); else power_sleep(false);
+        if (power_wants_air()) { air_begin(); return; }
+        // ON is for the cable: two red flashes say so now and after every key, then it sleeps again.
+        if (power_lever()==LEVER_ON) lights_refuse();
+        for (unsigned n=0; n<800 && power_lever()==LEVER_ON; ++n) {
+            watchdog_feed();
+            delay_ms(1);
+            tick_ms();
+            lights_update(false,false,true);
+            if (power_cable()) return;
+        }
+        if (!power_wants_air()) power_sleep(power_lever()==LEVER_ON);
         return;
     }
     if (!usb_suspended()) return;

@@ -18,6 +18,8 @@ The Bluetooth LE stack was written for this keyboard. It handles the peripheral 
 | [radio.c](../src/radio.c) | BK3635 radio initialization, calibration, packet buffers and timers |
 | [power.c](../src/power.c) | Power management, battery sampling and wake sources |
 | [storage.c](../src/storage.c) | Onboard profiles and saved Bluetooth state |
+| [hidpp.c](../src/hidpp.c) | Battery and name for a [Logi Bolt receiver](BOLT.md) |
+| [receiver.c](../src/receiver.c) | Experimental link to an own USB receiver |
 | [crypto.c](../src/crypto.c) | Link encryption, message authentication and random number generation |
 
 The implementation uses [micro-ecc and tiny-AES-c](../licenses/README.md) for cryptographic primitives. Bumble is the independent peer used by the tests. It runs on the development computer. The shipping firmware has no dependency on Bumble, BTstack or the original Lofree application.

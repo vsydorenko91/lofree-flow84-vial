@@ -17,6 +17,7 @@
 #include "chip.h"
 #include "settings.h"
 #include "flow.h"
+#include "ble.h"
 bool lights_key(uint16_t code);
 void lights_effect(uint8_t effect);
 
@@ -231,6 +232,8 @@ uint16_t keycode_at_keymap_location_raw(uint8_t layer, uint8_t row, uint8_t col)
             case KC_1: return QK_KB_2;
             case KC_2: return QK_KB_3;
             case KC_3: return QK_KB_4;
+            case KC_4: return QK_KB_8;
+            case KC_5: return QK_KB_7;
             case KC_C: return QK_KB_5;
             case KC_B: return QK_KB_6;
             case KC_N: return DF(0);
@@ -293,6 +296,8 @@ bool process_record_kb(uint16_t code, keyrecord_t *record) {
         return false;
     }
     if (code>=QK_KB_2 && code<=QK_KB_4) { air_key(code-QK_KB_2,pressed); return false; }
+    if (code==QK_KB_8) { air_key(BOLT,pressed); return false; }
+    if (code==QK_KB_7) { air_key(RECEIVER,pressed); return false; }
     if (code!=QK_KB_0 && code!=QK_KB_1 && code!=QK_KB_5 && code!=QK_KB_6) return true;
     if (!pressed) return false;
     if (code==QK_KB_6) { lights_battery(); return false; }
@@ -330,6 +335,7 @@ void raw_hid_receive_kb(uint8_t *data, uint8_t length) {
 
 // The tools ask with 08 00 and set with 07 00, then a number. Everything else is Vial.
 void vendor_request(uint8_t data[32]) {
+    _Static_assert(sizeof memory.after<=29,"Vial report");
     Preferences *p=preferences();
     unsigned what=data[0]<<16|data[1]<<8|data[2];
     if (data[0]==0x0b && data[1]=='F' && data[2]=='8' && data[3]=='4') {
@@ -350,14 +356,34 @@ void vendor_request(uint8_t data[32]) {
             data[13]=memory.before[0];
             data[14]=memory.before[1];
             break;
-        case 0x080045: data[3]=p->timeout; data[4]=p->host; data[5]=p->lamp; break;
+        case 0x080045: data[3]=p->timeout; data[4]=p->host; data[5]=p->lamp; data[6]=p->strip; break;
         case 0x070045:
             p->timeout=data[3];
             if (data[4]<HOSTS) p->host=data[4];
             if (data[5]<LAMPS) p->lamp=data[5];
+            p->strip=data[6]&1;
             select_layers();
             profile_changed();
             break;
+        case 0x07004b:                  // the key shared with the USB receiver, 0: none, 2: and use it
+            memcpy(memory.receiver,data+4,16);
+            if (data[3]==2) { memory.slot=RECEIVER; memory.bolt.selected=false; }
+            if (data[3]) memory.paired|=1u<<RECEIVER;
+            else {
+                memory.paired&=~(1u<<RECEIVER);
+                if (memory.slot==RECEIVER) memory.slot=0;
+            }
+            memory_save();
+            memset(data+4,0,16);
+            break;
+        case 0x08004b: data[3]=receiver_known(); data[4]=memory.slot; break;
+        case 0x08004c:
+            data[3]=memory.bolt.generation; data[4]=BOLT;
+            memcpy(data+5,memory.base,4); data[8]|=0xc0;
+            data[9]=memory.bolt.paired; data[10]=air_slot();
+            memcpy(data+11,&memory.session,sizeof memory.session);
+            break;
+        case 0x08004f: memcpy(data+3,&memory.after,sizeof memory.after); break;
         case 0x08004a: memcpy(data+3,box_last(),28); break;             // black box
         case 0x080047: memcpy(data+3,&memory.report,sizeof memory.report); break;   // the last time on air
         case 0x080049:                  // 14 voltages from data[3]
@@ -366,6 +392,14 @@ void vendor_request(uint8_t data[32]) {
 #ifdef FLOW_TRIAL
         case 0x070047: power_rest(); air_begin(); return;       // as after the USB fell asleep
 #endif
+        case 0x07004c:
+            // 84: the first receiver, 85: instead of the known one, 86: try the known one
+            if (power_cable() && (data[3]==0x85 || (data[3]==0x86 && memory.bolt.paired) || (data[3]==0x84 && !memory.bolt.paired))) {
+                power_rest();
+                air_enroll(data[3]==0x86);
+                return;
+            }
+            break;
         default: {
             if (data[0]==id_vial_prefix && (data[1]==vial_unlock_start || data[1]==vial_unlock_poll)) unlock_quiet=0;
             bool defaults=(data[0]==id_vial_prefix && data[1]==vial_qmk_settings_reset) ||
@@ -386,9 +420,11 @@ void eeconfig_update_handedness(bool value) { (void)value; }    // not a split k
 
 // --- start and reconnect -----------------------------------------------------------------
 
+void keyboard_check(bool down) { if (down) register_code(KC_F18); else unregister_code(KC_F18); }
 void keyboard_reset(void) {
     extern uint8_t _qzero[], _end[], _qdata[], _data_end[], _qload[];
     if (busy) { reset_wanted=true; return; }    // called from inside a macro
+    air_cancel_key();
     reset_wanted=false;
     memset(_qzero,0,_end-_qzero);
     memcpy(_qdata,_qload,_data_end-_qdata);

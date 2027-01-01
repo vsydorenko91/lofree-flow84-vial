@@ -8,7 +8,7 @@ It helps to separate three questions. Can the host deliver the right bytes? Can 
 | Historical Unicorn tests using the private sample | Reset decisions, application boundaries and erase requests | Physical flash behavior under every power failure |
 | Public Unicorn tests with a modeled handoff | Application startup, key processing, USB, profile saves, loader requests and BLE behavior | The vendor loader's internal decisions or actual RF performance |
 | Browser tests in Chrome | Installer controls, filters, image validation and simulated USB exchanges | Browser permissions and a real end-to-end flash on every host |
-| Development keyboard and Mac | Pairing, typing, reconnecting after updates, connected sleep with key wake, 20,000 processor halts aimed at the timing that used to hang, and one Beta 2 round trip to stock and back over USB | Windows Bluetooth, battery endurance, independent recovery, or typing and Bluetooth on the restored stock firmware |
+| Development keyboard and Mac | Pairing, typing, reconnecting after updates, connected sleep with key wake, 20,000 processor halts aimed at the timing that used to hang, keys, media keys and battery through one Logi Bolt receiver, and one Beta 2 round trip to stock and back over USB | Windows Bluetooth, battery endurance, independent recovery, or typing and Bluetooth on the restored stock firmware |
 
 ## Reproduce the public checks
 
@@ -50,13 +50,15 @@ print('USB stream SHA-256', hashlib.sha256(b''.join(reports)).hexdigest())
 PY
 ~~~
 
-For v0.1.0-beta.3 expect 64,122 application bytes, 72,352 file bytes and 2,006 reports. The file digest is `f650b5bbd4fe1633780e5b0862bb8866a7dd6084a2f9d2a4f7b679f38f46f454`. Compare it with the [published release](https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.3). Rebuilding modified sources will normally produce different results.
+For v0.1.0-beta.4 expect 73,202 application bytes, 81,440 file bytes and 2,290 reports. The file digest is `3c48ede6f839ed3d05ac4ea769d11d924bb3172e8baaceae51f641ca959aeef5`. Compare it with the [published release](https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.4). Rebuilding modified sources will normally produce different results.
 
 ## Where to look in the tests
 
 - [Board model](../tests/chip.py) sets up memory, peripheral hooks and the application handoff. The default tests start at 0x2020 without loading proprietary code.
 - [USB tests](../tests/test_usb.py) cover the update request, Esc startup, trial marker, profile persistence, interrupted saves, Vial editing and typing.
 - [Bluetooth tests](../tests/test_bluetooth.py) use a [simulated central](../tests/computer.py) for pairing, reconnects, changes of slot, sleep, wake and update persistence.
+- [Bolt tests](../tests/test_bolt.py) pair through the same simulated central, check the reports, HID++ and the long window. [Tool tests](../tests/test_tool.py) cover tools/bolt.py. Neither models a real receiver.
+- [Receiver tests](../tests/test_receiver.py) cover the experimental receiver.
 - [Web protocol](../tests/web.mjs) checks the byte stream and rejects bad echoes, premature success and a corrupted image.
 - [Browser tests](../tests/browser.cjs) run the UI against fake devices. They also check that the installer doesn't start erasing when a device is merely selected.
 

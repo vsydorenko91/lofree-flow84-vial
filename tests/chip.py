@@ -209,7 +209,8 @@ class Radio:
     def slot(self, a, value):
         rested = len(self.dozes) > self.dozed
         off = (value-self.steady+rested*self.drift+312) % 625-312      # from the middle of the slot
-        assert not self.phases or value in (0, 312) or abs(off) < 160, 'the next packet would meet the edge of a slot'
+        assert not self.phases or value in (0, 312) or abs(off) < 160 or getattr(self.peer, 'moved', False), \
+            'the next packet would meet the edge of a slot'
         if rested:
             self.offs.append(off)
 

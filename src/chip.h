@@ -57,7 +57,7 @@ bool power_full(void);
 uint8_t power_percent(void);            // 255 until the first measurement
 uint16_t power_raw(void);
 uint8_t power_lever(void);
-bool power_wants_air(void);             // BT, or ON without the cable
+bool power_wants_air(void);             // BT. ON is the cable alone
 int power_noise(void);                  // one conversion for the random numbers, negative without the ADC
 void power_rest(void);                  // lights and ADC off
 void power_resume(void);
@@ -71,6 +71,7 @@ void lights_start(void);
 void lights_off(void);
 bool lights_dark(void);
 void lights_battery(void);              // show the charge on the strip for two seconds
+void lights_refuse(void);               // two red flashes
 void lights_skip(unsigned ms);          // slept through
 void lights_update(bool active, bool pressed, bool tick);
 extern uint8_t lights_signal;           // of Bluetooth: 1 all dark, 2 white keys and a blue strip

@@ -36,4 +36,5 @@ For the first install from a compatible original board, skip the backup command.
 - [build.py](../build.py) compiles and links the image. [container.py](../container.py) creates the OE915 header, validates checksums and generates USB reports.
 - [tests](../tests/) models the handoff to the application at 0x2020, peripheral registers, USB and a Bluetooth central. This does not execute the factory loader by default.
 - [web](../web/) is a static WebHID installer. With Node 22+, run `node tests/web.mjs` to validate the release packet stream. For a local preview copy `out/flow84.bin` into `web/`, run `python -m http.server 8098 --bind 127.0.0.1 -d web` and open http://127.0.0.1:8098/. With Playwright and desktop Chrome installed, run `node tests/browser.cjs` in another terminal. It replaces WebHID with simulated devices.
+- [tools/bolt.py](../tools/bolt.py) pairs the keyboard with a [Logi Bolt receiver](BOLT.md).
 - [tools/draw.py](../tools/draw.py) generates the keyboard illustration from the layout.

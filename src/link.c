@@ -2,15 +2,16 @@
 #include <string.h>
 #include "chip.h"
 #include "link.h"
+#include "settings.h"
 #include "radio.h"
 #include "crypto.h"
 
 enum { UPDATE=0, CHANNELS, TERMINATE, ENC_REQ, ENC_RSP, START_ENC_REQ, START_ENC_RSP, UNKNOWN_RSP, FEATURE_REQ, FEATURE_RSP, PAUSE_ENC_REQ, PAUSE_ENC_RSP, VERSION, REJECT,
        PING_REQ=0x12, PING_RSP };
-enum { MAX_DATA=27, QUEUE=2, INPUT=8, EARLY=3 };          // ticks of listening before the expected packet
+enum { MAX_DATA=27, QUEUE=2, INPUT=8, EARLY=3, LOST=4 };          // ticks of listening before the expected packet
 
 // kind: 1 continued, 2 start, 3 control. ready: see in. last: nothing follows.
-typedef struct { uint8_t size, kind, ready, last, data[MAX_DATA+4]; } Out;
+typedef struct { uint8_t size, kind, ready, last, data[MAX_DATA+4]; uint32_t since; } Out;
 
 LinkCounters link_count;
 static Out *current;                    // the packet on its way, 0 for an empty one
@@ -35,6 +36,8 @@ static struct {
     // changes that take effect at an event number
     bool update, remap;
     uint16_t rested;
+    uint8_t silent;                             // events in a row without a packet
+    uint8_t tries, skip;                        // ticks of a window that are left out
     bool lost;                                  // the last event was not heard
     uint32_t traffic;                           // last time there was something to say
     uint16_t update_at, remap_at, new_interval, new_latency, new_timeout, new_offset;
@@ -112,6 +115,7 @@ static void prepare(bool in_event) {
     if (!from) return;
     Out *o=&link.queue[(link.head+link.queued)%QUEUE];
     memcpy(o,from,sizeof *o);
+    o->since=radio_clock();
     from->size=0;
     o->last=link.farewell && o->kind==3 && o->data[0]==TERMINATE;
     if (link.seal) {
@@ -148,6 +152,7 @@ static void control(const uint8_t *p, unsigned size) {
     switch (p[0]) {
         case UPDATE:
             if (size!=12) return;
+            ++link_count.updates;
             link.new_window=p[1];
             link.new_offset=le16(p+2);
             link.new_interval=le16(p+4);
@@ -155,10 +160,18 @@ static void control(const uint8_t *p, unsigned size) {
             link.new_timeout=le16(p+8);
             link.update_at=le16(p+10);
             link.update=true;
-            if (passed(link.update_at)) link.ending=0x28;       // nobody can know the time now
+            if (passed(link.update_at)) {
+                // Heard too late. With the old interval the new time was found without it, see LOST.
+                link.update=false;
+                ++link_count.late;
+                if (link.new_interval!=link.interval) { link.ending=0x28; return; }
+                link.latency=link.new_latency;
+                link.timeout=link.new_timeout;
+            }
             return;
         case CHANNELS:
             if (size!=8) return;
+            ++link_count.maps;
             memcpy(link.new_map,p+1,5);
             link.remap_at=le16(p+6);
             link.remap=true;
@@ -265,14 +278,18 @@ bool link_work(void) { return link.active && (link.opened_to!=link.in_wr || link
 
 // A computer that allows latency expects silence. Not while anything is on its
 // way, and not across a change that takes effect at an event number.
+// The Bolt receiver allows half a second of silence and then moves the time without waiting that long.
+static unsigned resting(void) {
+    return memory.bolt.selected && link.latency>20 ? 20 : link.latency;
+}
 static bool may_rest(uint32_t now) {
     if (link.queued || link.control.size || link.data.size || link.in_rd!=link.in_wr || link.busy || link.leaving) link.traffic=now;
-    return link.rested<link.latency && link.heard && !link.window && !link.lost && !link.update && !link.remap &&
+    return link.rested<resting() && link.heard && !link.window && !link.lost && !link.update && !link.remap &&
            ((now-link.traffic)&TICKS)>1000;
 }
 
 static uint32_t begin(void) {                   // of listening for the next event
-    return link.due-EARLY-1-(link.window ? 0 : ((link.due-link.last)&TICKS)>>10);
+    return link.due-EARLY-1+link.skip-(link.window ? 0 : ((link.due-link.last)&TICKS)>>10);
 }
 unsigned link_pause(void) {
     if (!link.active) return TICKS/2;
@@ -282,10 +299,11 @@ unsigned link_pause(void) {
 
 unsigned link_quiet(void) {
     unsigned pause=link_pause();
-    if (link.active && pause && may_rest(radio_clock())) pause+=4u*link.interval*(link.latency-link.rested);
+    if (link.active && pause && may_rest(radio_clock())) pause+=4u*link.interval*(resting()-link.rested);
     return pause;
 }
 
+static unsigned third(unsigned window) { return (4*window+6)/3; }
 static void run_event(void) {
     at(AT_EVENT);
     unsigned channel=next_channel();
@@ -295,22 +313,42 @@ static void run_event(void) {
     // The clocks differ, and over a long pause always by about the same.
     bool long_pause=link.rested>9;
     unsigned was=long_pause ? (link.phase+link.slip)%625 : link.phase;
+
     link.rested=0;
     link.lost=true;
     radio_open(channel,link.access,link.crc,was);
     uint32_t until=link.due+slack+4*link.window, start;
+    if (link.heard && link.window) {
+        // The window may be as long as the interval. Listening to its end, the next event would begin too
+        // late, and a packet at the start of the window would never be heard. So a third of it at a time.
+        if (link.window>2) until=link.due+link.skip+third(link.window)+2;
+    }
     bool first=true;
     for (;;) {
         int got=radio_hear(until,&start);
         if (got<=0) {
-            if (!got && first) {
-                if (!link.heard) link.phase^=312;       // the first packet may meet an edge
-                ++link_count.missed;
+            if (first) {
+                if (!link.heard) link.phase^=got ? 0 : 312;     // the first packet may meet an edge
+                else if (link.window) {
+                    // After a change of time the packet is anywhere in the window, also at the edge of a slot.
+                    // Both phases for each third.
+                    link.phase=(link.phase+312)%625;
+                    if (link.window>2 && !(++link.tries&1)) link.skip=link.tries%6/2*third(link.window);
+                }
+                if (got) ++link_count.bad; else ++link_count.missed;
+                // A run of silence: the other side has a new time, and its message came while this one rested.
+                // A packet that is heard badly counts too: its end may be in the next slot.
+                if (!link.heard) break;
+                if (link.silent<255) ++link.silent;
+                if (link.silent>link_count.silent) link_count.silent=link.silent;
+                if (!link.window && link.silent>=LOST) { link.window=link.interval<40 ? link.interval-1 : 40; ++link_count.searches; }
             }
             break;
         }
         if (first) {
             link.lost=false;
+            if (link.silent>=LOST && link.window) { ++link_count.found; link_count.moved=(int32_t)((start-link.due)<<4)>>4; }
+            link.silent=0;
             link.phase=radio_phase();       // no more here, the reply is due in 150 us
         }
         uint32_t header=radio_heard();
@@ -320,6 +358,8 @@ static void run_event(void) {
             link.sn^=1;
             link.flying=false;
             if (current) {
+                uint32_t waited=(radio_clock()-current->since)&TICKS;
+                if (waited>link_count.wait) link_count.wait=waited<65535 ? waited : 65535;
                 if (current->last) link.ending=0x16;
                 link.head=(link.head+1)%QUEUE;
                 --link.queued;
@@ -343,7 +383,7 @@ static void run_event(void) {
             if (!link.heard || link.window || (late<=(int)slack+2 && late>=-(int)slack-2)) link.due=start;
             link.last=link.due;
             link.heard=true;
-            link.window=0;
+            link.window=link.skip=link.tries=0;
             first=false;
             int moved=(link.phase+625+312-was)%625-312;
             // Now and then a wrong value is read, so in small steps.

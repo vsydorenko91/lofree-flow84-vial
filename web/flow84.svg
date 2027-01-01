@@ -178,7 +178,7 @@
 <rect class="top" x="2.7" y="1.5" width="50.6" height="48" rx="7.5"/>
 <rect class="dish" x="2.7" y="1.5" width="50.6" height="48" rx="7.5" fill="url(#dish)" stroke="url(#edge)"/>
 <text class="letter" x="28.0" y="30">3</text></g>
-<g class="key  " transform="translate(269 95)">
+<g class="key  bt" transform="translate(269 95)">
 <rect y="3" width="56" height="55" rx="9" fill="#11121b"/>
 <rect class="wall" width="56" height="55.5" rx="9"/>
 <rect class="rim" width="56" height="55.5" rx="9" fill="url(#rim)"/>

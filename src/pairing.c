@@ -35,6 +35,7 @@ static void answer(uint8_t what, const uint8_t *data, unsigned size) {  // data 
 void pairing_reset(void) { memset(&p,0,sizeof p); }
 static void fail(uint8_t why) {
     pairing_reset();
+    if (memory.bolt.selected) memory.session.local_error=why;
     answer(FAILED,&why,1);
 }
 bool pairing_entering(void) { return p.stage==CODE; }
@@ -84,6 +85,10 @@ void pairing_received(const uint8_t *in, unsigned size) {
     if (size!=length[in[0]]) { fail(INVALID); return; }
     p.since=time_ms();
     uint8_t c[16];
+    if (memory.bolt.selected) {
+        memory.session.smp=in[0];
+        if (in[0]==FAILED) memory.session.peer_error=in[1];
+    }
     switch (in[0]) {
         case REQUEST:
             pairing_reset();
@@ -142,7 +147,14 @@ void pairing_received(const uint8_t *in, unsigned size) {
             return;
         }
         case FAILED: pairing_reset(); return;
-        case IDENTITY: case ADDRESS: case KEYPRESS: return;
+        case ADDRESS:
+            if (memory.bolt.selected && memory.bolt.paired && memcmp(memory.bolt.peer,in+1,7)) {
+                memcpy(memory.bolt.peer,in+1,7);
+                memory.bolt.peer[0]&=1;
+                memory_save();
+            }
+            return;
+        case IDENTITY: case KEYPRESS: return;
         default: fail(NOT_SUPPORTED); return;
     }
     fail(UNSPECIFIED);                                  // out of order
