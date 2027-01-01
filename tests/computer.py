@@ -40,6 +40,7 @@ class Central:
         self.out = self.polled = self.tx = self.rx = None
         self.more = self.flight = False
         self.map, self.interval, self.changes, self.lose, self.got = self.MAP, self.INTERVAL, {}, set(), []
+        self.latency = 0
         self.dead, self.up = False, b''
 
     # --- on air -------------------------------------------------------------------
@@ -121,7 +122,7 @@ class Central:
             new = bytearray(random.randbytes(5))
             new[4] &= 0x1f
             new[0] |= 3
-            self.remap(bytes(new), 7)
+            self.remap(bytes(new), 7+self.latency)          # the keyboard may be silent for so long
         for change in self.changes.pop(self.n, []):
             change()
         self.hop()
@@ -133,6 +134,7 @@ class Central:
 
     def update(self, interval, latency, timeout, ahead=10, window=2, offset=4, shift=19):
         self.moved = window > 2                 # the keyboard has to try both phases then
+        self.latency = latency
         at = self.n+ahead & 0xffff
         self.send(3, struct.pack('<BBHHHHH', 0, window, offset, interval, latency, timeout, at))
 

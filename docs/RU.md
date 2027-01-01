@@ -1,4 +1,4 @@
-# QMK + Vial для Lofree Flow84
+# QMK + Vial для Lofree Flow84 с поддержкой Logi Bolt
 
 [English](../README.md) · [Документация](README.md) · [Бета-версия](https://github.com/vsydorenko91/lofree-flow84-vial/releases/tag/v0.1.0-beta.4)
 
