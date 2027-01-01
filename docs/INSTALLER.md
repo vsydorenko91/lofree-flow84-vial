@@ -23,7 +23,7 @@ If choosing the loader fails after the keyboard restarts, the installer keeps th
 
 | What you see | What to check |
 |---|---|
-| The website shows 404 | Use the [mirror](https://lofree-flow84-vial.perkycow8192.chatgpt.site). |
+| The website shows 404 | Check [GitHub’s status](https://www.githubstatus.com) and try again later, or use the [Python installer](BUILD.md). |
 | The button stays grey | Check the acknowledgement box. Look for a WebHID availability message. Avoid in-app previews and mobile browsers. |
 | The device list is empty | Check the cable, switch and browser permissions. Disconnect other boards. The chooser only shows matching USB interfaces. |
 | The keyboard vanished after selection | This is expected during the mode change. Wait for the loader, then click Choose bootloader. |

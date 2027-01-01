@@ -4,13 +4,17 @@ The Flow84 pairs with an unmodified Logi Bolt receiver (046D:C548) as one more k
 
 ## Use
 
-1. Close Options+, OpenLogi and Solaar. Connect the keyboard by USB, switch at ON, and one receiver.
-2. Run `python tools/bolt.py pair`. Within 25 seconds type the six digits on the number row of the Flow84 and press Enter.
-3. Move the switch to BT and tap **Fn + 4**.
+1. Open [Logi Web Connect](https://logiwebconnect.com) in Chrome, or OpenLogi. Only one program should use the receiver, so close the others. Choose the receiver and add a device.
+2. Move the switch of the keyboard to BT and hold **Fn + 4** for two seconds. This forgets an earlier receiver and makes the keyboard discoverable.
+3. Select **Flow84 Vial**, type the code on the number row of the Flow84 and press Enter.
 
-`tools/bolt.py` can also list the slots of the receiver, remove the record of a disconnected Flow84, show the radio counters of the keyboard while it types (`watch`) and check the connection. The check presses F18 five times, which a terminal shows as `^[[32~`.
+After that a tap of **Fn + 4** selects the receiver. Both programs paired my keyboard. I haven’t tried Options+ and Solaar.
 
-Holding Fn + 4 for two seconds forgets the receiver and makes the keyboard discoverable, so pairing from Options+ or Solaar should work as well. I haven’t tried that.
+If you pair the keyboard again, the receiver may keep the earlier record as a disconnected Flow84. You can remove it in the same program.
+
+### With Python
+
+`python tools/bolt.py pair` does the same over the cable, with the switch at ON. `tools/bolt.py` can also list the slots of the receiver, remove the record of a disconnected Flow84, show the radio counters of the keyboard while it types (`watch`) and check the connection. The check presses F18 five times, which a terminal shows as `^[[32~`.
 
 | Works | Does not |
 |---|---|

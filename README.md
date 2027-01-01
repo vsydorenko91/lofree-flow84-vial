@@ -6,7 +6,7 @@
 
 ## <img src="docs/bolt-receiver.svg" height="24" alt=""> New in Beta 4: Logi Bolt
 
-**The Flow84 now types through an unmodified Logi Bolt receiver.** It shares the receiver with your Logitech mouse, and no Bluetooth is needed on the computer. Keys, media keys and the battery level work. Pair it once with a small Python tool, then tap **Fn + 4**. [Setup, limits and how it works](docs/BOLT.md).
+**The Flow84 now types through an unmodified Logi Bolt receiver.** It shares the receiver with your Logitech mouse, and no Bluetooth is needed on the computer. Keys, media keys and the battery level work. Pair it once in Chrome with Logitech’s own [Logi Web Connect](https://logiwebconnect.com) or in OpenLogi, then tap **Fn + 4**. [Setup, limits and how it works](docs/BOLT.md).
 
 **Custom 2.4 GHz receivers, as an example.** Fn + 5 opens an experimental encrypted link to a receiver of your own. I tried it with an 8BitDo Ultimate 2.4G receiver running my own firmware. That firmware isn’t included, so this is a starting point for developers: the keyboard side is in [receiver.c](src/receiver.c). [Details](docs/BOLT.md#a-custom-24-ghz-receiver).
 
@@ -47,7 +47,7 @@ This is an unofficial beta. I tested pairing, typing, reconnection after updates
 4. Click **Install firmware**. Keep the tab open and the cable connected until the installer confirms the upload.
 5. When **Flow84 Vial** appears, open [Vial](https://vial.rocks/) over USB and load your layout. If prompted to unlock the keyboard, hold **Esc + Enter** for five seconds.
 
-There’s also a [mirror](https://lofree-flow84-vial.perkycow8192.chatgpt.site). For updates from an earlier build of this project, the [Python installer](docs/BUILD.md) can transfer your Vial profile automatically.
+For updates from an earlier build of this project, the [Python installer](docs/BUILD.md) can transfer your Vial profile automatically.
 
 ## Return to stock firmware
 
@@ -69,7 +69,7 @@ The installer fetches the Lofree image from my VIA project and checks its SHA-25
 
 Slow blinking means the slot is available. Fast blinking means the keyboard is looking for a saved computer. The light stays on while waiting for the code. After 30 seconds the search switches to brief flashes.
 
-**Pair a Logi Bolt receiver.** Connect the keyboard by USB with the switch at ON and run `python tools/bolt.py pair`. Type the code on the number row. Then move the switch to BT and tap **Fn + 4**. [Details and limits](docs/BOLT.md).
+**Pair a Logi Bolt receiver.** Open [Logi Web Connect](https://logiwebconnect.com) in Chrome, or OpenLogi, and add a device. With the switch at BT, hold **Fn + 4** for two seconds. Type the code on the number row and press **Enter**. From then on a tap of **Fn + 4** selects the receiver. [Details and limits](docs/BOLT.md).
 
 | Shortcut | Action |
 |---|---|
